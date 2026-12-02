@@ -42,7 +42,11 @@ body{transition:background-color .35s}
 .pair b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}.pair span{font-size:14px;color:var(--mut)}
 @media(max-width:600px){.sheet .foot .btn,.nh .btn{width:100%}.nh{flex-direction:column;align-items:stretch}}
 .launch{min-height:calc(100svh - clamp(20px,4vw,44px) - 30px);display:flex;flex-direction:column;justify-content:space-between;gap:22px}
-.launch .jump{flex:1}
+.launch .jump{flex:1;grid-template-rows:2fr 1fr}
+.jump .statpanel{--bg:light-dark(#ffffff,#1c2421);--on:light-dark(#14201b,#eef1eb);--onm:light-dark(#5a6a63,#9db2a8);grid-column:1/-1;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-height:0!important;border:2px solid color-mix(in srgb,var(--on) 12%,transparent)}
+.jump .statpanel div{display:flex;flex-direction:column;gap:4px}
+.jump .statpanel b{font-size:clamp(24px,5vw,30px)!important}
+.jump .statpanel .arrow{font:400 44px/1 Anton,sans-serif;color:var(--onm)}
 .pg h2{margin:6px 0 6px;font-size:clamp(30px,6vw,40px)}.pg .sub{color:var(--onm);margin:0 0 18px;max-width:52ch}
 .pg.study .cats,#p-study .cats{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
 #p-study .cat{border-top:4px solid #e5484d;border-radius:10px}#p-study .cat.weak{box-shadow:inset 0 -4px 0 var(--acc)}#p-study .meter i{background:var(--acc)} 
@@ -81,7 +85,7 @@ body{transition:background-color .35s}
 .panel.study .meter i{background:var(--acc)}
 .panel.study .cats{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
 .mode-tag{font-size:13px;font-weight:700;color:var(--accink);background:var(--acc);border-radius:999px;padding:2px 10px;margin-right:6px}
-@media(max-width:600px){.stack{display:none}.launch .jump{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}.jump button b{font-size:38px}.jump .pips i{width:40px;height:40px;font-size:18px}.jump button span{font-size:16px}}
+@media(max-width:600px){.stack{display:none}.launch .jump{grid-template-columns:minmax(0,1fr);grid-template-rows:2fr 2fr 1fr}.jump button b{font-size:38px}.jump .pips i{width:40px;height:40px;font-size:18px}.jump button span{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.flip{animation:none}body{transition:none}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
@@ -565,16 +569,23 @@ function home(){
   if(page==='stats')return statsPage(false);
   launch();
 }
+function statLine(){
+  const rows=catRows(),t=rows.reduce((a,r)=>({c:a.c+r.c,n:a.n+r.n}),{c:0,n:0});
+  const best=games.length?Math.max(...games.map(g=>g.s)):null;
+  const bits=[];if(t.n)bits.push(Math.round(100*t.c/t.n)+'% right');if(best!==null)bits.push('High score '+best);
+  return bits.length?bits.join(' · '):'Weak spots, high score and accuracy';
+}
 function launch(){
   page='launch';window.scrollTo(0,0);
   const rank=c=>WEAK.includes(c)?0:PUB.includes(c)?1:2;const cats=Object.keys(C).sort((a,b)=>rank(a)-rank(b));
   const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
   document.body.dataset.mode='home';
-  app.innerHTML=`<div class="launch"><div><div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="statbtn" data-act="stats">Your Stats</button></div><h1>Monday Night Prep</h1>
+  app.innerHTML=`<div class="launch"><div><h1>Monday Night Prep</h1>
   <p class="lede">Two ways to get ready for Pub 819.</p></div>
   <div class="jump">
     <button class="panel game" style="margin:0" data-act="jump" data-to="game"><span class="pips"><i>2</i><i>4</i><i>6</i><i class="r">5</i><i>7</i><i>9</i></span><b>Play a Full Game</b><span>Rounds, point chips, Frees, halftime and a final wager.</span></button>
     <button class="panel study" style="margin:0" data-act="jump" data-to="study"><span class="pips"><i>Q</i><i>A</i></span><b>Just Flashcards</b><span>No points or rounds. Flip, learn, repeat.</span></button>
+    <button class="panel statpanel" style="margin:0" data-act="stats"><div><b>Your Stats</b><span>${statLine()}</span></div><span class="arrow" aria-hidden="true">›</span></button>
   </div><p class="meta" style="color:var(--onm);margin:0">Your accuracy stays on this phone.</p></div>`;
 }
 const backBar=t=>`<div class="bar"><button class="ghost" data-act="launch">‹ Back</button><b style="margin-left:auto">${t}</b></div>`;
