@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trivia">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Monday Trivia Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a buddy at the bar quizzing you — quick, confident, a little rowdy
+   IDEA: the answer sheet the host hands out at Pub 819, with the point chips you assign
+   PICTURE: the night's format as a big scoresheet strip; in play, the question card is the picture
+   COLOUR and TYPE: pub-green felt, white sheet cards, tomato-red marker accent; Anton + Work Sans
+   LAYOUT: one 760px column, sheet first, then categories; stacks naturally on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#0f3a2e,#0a1f19);--on:#f3f1ea;--onm:light-dark(#b9d3c7,#8fb0a2);
+--card:light-dark(#fff,#13302838);--card2:light-dark(#fff,#142f28);--ink:light-dark(#13201b,#eef1eb);--mut:light-dark(#5a6a63,#9db2a8);
+--line:light-dark(#dde5e0,#26493f);--acc:#ff5a3c;--accd:#d9401f;--ok:light-dark(#1f8a57,#4cc98a);--no:light-dark(#c2361a,#ff7a5e);--soft:light-dark(#f2f5f3,#1b3b32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--accink:#fff}
+body[data-mode=home]{--bg:light-dark(#e8ebe9,#101412);--on:light-dark(#14201b,#eef1eb);--onm:light-dark(#4f5e57,#9db2a8)}
+body[data-mode=game],.panel.game{--bg:light-dark(#0f3a2e,#0a1f19);--on:#f3f1ea;--onm:light-dark(#b9d3c7,#8fb0a2);--acc:#ff5a3c;--accd:#d9401f;--accink:#fff}
+body[data-mode=study],.panel.study{--bg:light-dark(#1b3f78,#0c1d3a);--on:#f2f5fb;--onm:light-dark(#c2d1ec,#9fb2d6);--acc:#ffd23f;--accd:#f2c014;--accink:#1d1a10;
+  --card2:light-dark(#fff,#13284d);--soft:light-dark(#eef3fb,#1b3561);--line:light-dark(#d6e0f0,#2b4a7c);--ink:light-dark(#131c2e,#eef2fa);--mut:light-dark(#56627a,#a5b4cf)}
+body{transition:background-color .35s}
+.panel{background:var(--bg);color:var(--on);border-radius:26px;padding:clamp(18px,4vw,32px);margin-top:20px;box-shadow:0 20px 50px #0003}
+.panel h2{margin:4px 0 6px;font-size:clamp(30px,6vw,40px)}
+.panel .sub{color:var(--onm);margin:0 0 18px;max-width:52ch}
+.kicker{display:inline-block;font-weight:700;font-size:14px;color:var(--bg);background:var(--acc);border-radius:999px;padding:3px 12px}
+.panel.game .kicker{color:#fff}
+.ph{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.pair button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;text-align:left;border:2px solid transparent}
+.pair button:hover{border-color:var(--acc)}
+.pair b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}.pair span{font-size:14px;color:var(--mut)}
+@media(max-width:600px){.sheet .foot .btn,.nh .btn{width:100%}.nh{flex-direction:column;align-items:stretch}}
+.launch{min-height:calc(100svh - clamp(20px,4vw,44px) - 30px);display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+.launch .jump{flex:1}
+.pg h2{margin:6px 0 6px;font-size:clamp(30px,6vw,40px)}.pg .sub{color:var(--onm);margin:0 0 18px;max-width:52ch}
+.pg.study .cats,#p-study .cats{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+#p-study .cat{border-top:4px solid #e5484d;border-radius:10px}#p-study .cat.weak{box-shadow:inset 0 -4px 0 var(--acc)}#p-study .meter i{background:var(--acc)}
+.jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
+.jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
+.jump button span{color:var(--onm);font-size:14px;line-height:1.35}
+.jump .pips{display:flex;gap:5px}.jump .pips i{width:30px;height:30px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:400 14px Anton,sans-serif;color:var(--accink);font-style:normal}
+.stack{position:relative;width:118px;height:84px;flex:none}
+.stack i{position:absolute;inset:0;border-radius:8px;background:#fff;box-shadow:0 6px 14px #0004;background-image:linear-gradient(#fff 18px,#e5484d 18px 20px,transparent 20px),repeating-linear-gradient(transparent 0 13px,#9db8ea 13px 14px)}
+.stack i:nth-child(1){transform:rotate(-9deg) translate(-6px,4px)}.stack i:nth-child(2){transform:rotate(5deg) translate(6px,2px)}
+.stack i:nth-child(3){display:grid;place-items:center;font:400 26px Anton,sans-serif;color:#1b3f78;font-style:normal}
+.card.icard{background-image:linear-gradient(var(--card2) 0 46px,#e5484d 46px 48px,transparent 48px),repeating-linear-gradient(transparent 0 33px,color-mix(in srgb,#5b8def 28%,transparent) 33px 34px);background-color:var(--card2)}
+.card.icard .tag{color:light-dark(#1b3f78,#9fc0ff)}
+.flip{animation:flip .38s ease-out}@keyframes flip{from{transform:perspective(900px) rotateY(80deg);opacity:.3}to{transform:none;opacity:1}}
+.panel.study .cat{border-top:4px solid #e5484d;border-radius:10px}
+.panel.study .cat.weak{box-shadow:inset 0 -4px 0 var(--acc)}
+.panel.study .meter i{background:var(--acc)}
+.panel.study .cats{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.mode-tag{font-size:13px;font-weight:700;color:var(--accink);background:var(--acc);border-radius:999px;padding:2px 10px;margin-right:6px}
+@media(max-width:600px){.stack{display:none}.launch .jump{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}.jump button b{font-size:38px}.jump .pips i{width:40px;height:40px;font-size:18px}.jump button span{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.flip{animation:none}body{transition:none}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:max(clamp(20px,4vw,44px),calc(env(safe-area-inset-top) + 12px)) max(4vw,14px,env(safe-area-inset-right)) max(60px,env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,8vw,56px)}h2{font-size:28px;margin:34px 0 12px}
+.lede{color:var(--onm);margin:10px 0 22px;max-width:56ch}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;color:inherit;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn{background:var(--acc);color:var(--accink);font-weight:700;font-size:17px;padding:12px 22px}
+.btn:hover:not(:disabled){background:var(--accd)}
+.btn2{background:var(--soft);color:var(--ink);font-weight:600}
+.ghost{color:var(--onm);padding:8px 10px}
+.sheet{background:var(--card2);color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 18px 40px #0005;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.cell{border:2px dashed var(--line);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.cell span{font-size:13px;color:var(--mut);font-weight:600}
+.cell b{font-family:Anton,sans-serif;font-weight:400;font-size:20px;white-space:nowrap}
+.cell.hl{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.sheet .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:8px}
+.tog{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:15px;cursor:pointer;min-height:44px}
+.night{display:block;margin-bottom:12px;padding:16px 18px}.nh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}.nh b{font-size:18px;text-align:left}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips2 span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:4px 10px}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cat{background:var(--card2);color:var(--ink);text-align:left;padding:12px 14px;border-radius:14px;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.cat:hover{outline:2px solid var(--acc)}
+.cat b{font-weight:700;line-height:1.25}.cat small{color:var(--mut);font-size:13px}
+.cat.weak{box-shadow:inset 4px 0 0 var(--acc)}
+.meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.score{font-size:15px;color:var(--onm);white-space:nowrap}.score b{font-family:Anton,sans-serif;font-weight:400;font-size:30px;color:var(--on)}
+.dots{display:flex;gap:5px;margin-bottom:16px}.dots i{flex:1;height:6px;border-radius:3px;background:#ffffff22}.dots i.on{background:var(--acc)}.dots i.done{background:var(--onm)}
+.card{background:var(--card2);color:var(--ink);border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 18px 40px #0005}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.meta{font-size:13px;color:var(--mut)}
+.q{font-size:clamp(21px,4.4vw,27px);font-weight:600;line-height:1.3;margin:6px 0 18px;text-wrap:pretty}
+label.l{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{min-width:58px;font-family:Anton,sans-serif;font-size:22px;background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.freebtn{border:2px dashed var(--acc);color:var(--ink);font-weight:600}.freebtn.on{background:var(--acc);color:var(--accink);border-style:solid}
+.ans{background:var(--soft);border-radius:14px;padding:14px 16px;margin:4px 0 16px}
+.ans .big{font-size:clamp(24px,5vw,32px);color:var(--ink);margin-top:2px}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.okb{background:var(--ok);color:#fff;font-weight:700;flex:1}.nob{background:var(--no);color:#fff;font-weight:700;flex:1}
+.hitem{padding:12px 0;border-top:1px solid var(--line)}.hitem:first-of-type{border-top:0}
+.hitem p{margin:0 0 8px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{background:var(--soft);color:var(--ink);border:2px solid var(--line);font-size:15px;padding:8px 6px;line-height:1.2}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.seg button.right{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--soft);color:var(--ink);border:2px solid var(--line);font-weight:600}
+.rank button .n{font-family:Anton,sans-serif;font-size:22px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px dashed var(--line);flex:none;font-weight:400}
+.rank button.on .n{background:var(--acc);color:var(--accink);border:0}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.wager{display:flex;align-items:baseline;gap:8px}.wager .big{font-size:40px;color:var(--acc)}
+.list{list-style:none;padding:0;margin:0}.list li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.list li:first-child{border-top:0}.list .pts{white-space:nowrap;font-weight:700}
+.mark{font-weight:700;width:20px}
+.total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.total .big{font-size:clamp(56px,14vw,88px);color:var(--acc)}
+details{background:color-mix(in srgb,var(--on) 6%,transparent);border-radius:14px;padding:4px 16px;margin-top:26px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:6px;color:var(--onm)}details b{color:var(--on)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card2);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(max-width:600px){.sheet{grid-template-columns:repeat(4,minmax(0,1fr))}.cell b{font-size:18px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const C={
+"90s Music":[
+["Which grunge band released “Nevermind” in 1991?","Nirvana"],
+["“Wannabe” (1996) was the debut single of which British girl group?","Spice Girls"],
+["Whose 1995 album “Jagged Little Pill” included “Ironic” and “You Oughta Know”?","Alanis Morissette"],
+["“…Baby One More Time” (1998) was whose debut single?","Britney Spears"],
+["Which Seattle band’s 1991 debut “Ten” featured “Jeremy” and “Alive”?","Pearl Jam"],
+["Which R&B group had the hits “Waterfalls” and “No Scrubs”?","TLC"],
+["Who rapped “Gangsta’s Paradise” (1995)?","Coolio"],
+["Which Manchester band sang “Wonderwall” (1995)?","Oasis"],
+["Celine Dion’s “My Heart Will Go On” is the theme of which 1997 film?","Titanic"],
+["Which boy band released “I Want It That Way” in 1999?","Backstreet Boys"],
+["Which band’s 1994 album “Dookie” included “Basket Case”?","Green Day"],
+["Lauryn Hill won Album of the Year at the 1999 Grammys for which album?","The Miseducation of Lauryn Hill"],
+["Which band sang “Semi-Charmed Life” (1997)?","Third Eye Blind"],
+["Los del Río had a 1990s dance-craze hit with which song?","Macarena"],
+["Which singer released “Vogue” (1990)?","Madonna"],
+["“Smooth” (1999), with Rob Thomas, was a comeback hit for which guitarist?","Carlos Santana"]],
+"Presidents":[
+["Before Donald Trump, who was the only president to serve two non-consecutive terms?","Grover Cleveland"],
+["Who was president during the War of 1812?","James Madison"],
+["Which president served the shortest term, just 32 days?","William Henry Harrison"],
+["Who is the only president to resign from office?","Richard Nixon"],
+["Who was the first president to live in the White House?","John Adams"],
+["Which president made the Louisiana Purchase?","Thomas Jefferson"],
+["Whose portrait is on the $50 bill?","Ulysses S. Grant"],
+["Who is the only president elected four times?","Franklin D. Roosevelt"],
+["Which president was a former Hollywood actor?","Ronald Reagan"],
+["Who became president after Lincoln was assassinated?","Andrew Johnson"],
+["The teddy bear is named after which president?","Theodore Roosevelt"],
+["Which president later served as Chief Justice of the Supreme Court?","William Howard Taft"],
+["Which two presidents both died on July 4, 1826?","John Adams and Thomas Jefferson"],
+["Who was the youngest person ever elected president?","John F. Kennedy (43)","Teddy Roosevelt was younger (42) but took over after McKinley’s death"],
+["Who was president when the Berlin Wall fell in 1989?","George H. W. Bush"],
+["Which president signed the act creating the National Park Service in 1916?","Woodrow Wilson"]],
+"Constitution & Government":[
+["How many amendments does the U.S. Constitution have?","27"],
+["What are the first 10 amendments collectively called?","The Bill of Rights"],
+["Which amendment abolished slavery?","13th"],
+["Which amendment gave women the right to vote?","19th (1920)"],
+["How many justices sit on the U.S. Supreme Court?","9"],
+["Which amendment repealed Prohibition?","21st"],
+["What’s the minimum age to be a U.S. senator?","30"],
+["How many voting members are in the House of Representatives?","435"],
+["“Pleading the ___” refers to which amendment’s protection against self-incrimination?","5th"],
+["How many electoral votes does it take to win the presidency?","270"],
+["Which 1803 Supreme Court case established judicial review?","Marbury v. Madison"],
+["Who is next in the line of succession after the Vice President?","Speaker of the House"],
+["Which amendment limits a president to two terms?","22nd"],
+["Which amendment lowered the voting age to 18?","26th"],
+["In what city was the Constitution signed in 1787?","Philadelphia"],
+["How long is a U.S. senator’s term?","6 years"]],
+"Movies":[
+["What film won the very first Best Picture Oscar?","Wings (1927)"],
+["Who directed Jaws, E.T. and Jurassic Park?","Steven Spielberg"],
+["“Here’s looking at you, kid” is from which 1942 film?","Casablanca"],
+["What was the first full-length computer-animated feature film (1995)?","Toy Story"],
+["“I’ll be back” comes from which 1984 film?","The Terminator"],
+["Which actor has won the most Best Actor Oscars, with three?","Daniel Day-Lewis"],
+["“Life is like a box of chocolates” is from which film?","Forrest Gump"],
+["Which 2003 film tied the record of 11 Oscars?","The Lord of the Rings: The Return of the King","Tied with Ben-Hur and Titanic"],
+["What is the name of the hotel in The Shining?","The Overlook Hotel"],
+["What color are Dorothy’s slippers in the 1939 Wizard of Oz film?","Ruby red"],
+["Who played Captain Jack Sparrow?","Johnny Depp"],
+["Which 1999 film offered a red pill or a blue pill?","The Matrix"],
+["Who directed Pulp Fiction?","Quentin Tarantino"],
+["“Rosebud” is the famous last word in which film?","Citizen Kane"],
+["Which actress holds the record with four acting Oscars?","Katharine Hepburn"],
+["What 1993 film was set on Isla Nublar?","Jurassic Park"]],
+"One-Hit Wonders":[
+["Who sang “Come On Eileen” (1982)?","Dexys Midnight Runners"],
+["Who had the 1981 hit cover of “Tainted Love”?","Soft Cell"],
+["Who rapped “Ice Ice Baby” (1990)?","Vanilla Ice"],
+["Which Norwegian band sang “Take On Me”?","a-ha"],
+["Who sang “Mambo No. 5” (1999)?","Lou Bega"],
+["Who sang “Tubthumping” (“I get knocked down…”)?","Chumbawamba"],
+["“Video Killed the Radio Star” was by which band? (Bonus: first video MTV aired)","The Buggles"],
+["Who asked “Who Let the Dogs Out” in 2000?","Baha Men"],
+["Who sang “Blue (Da Ba Dee)”?","Eiffel 65"],
+["Who sang “Mickey” (“Oh Mickey, you’re so fine”)?","Toni Basil"],
+["Which German singer had the hit “99 Luftballons”?","Nena"],
+["Who sang “Somebody That I Used to Know” (2011)?","Gotye (feat. Kimbra)"],
+["Which band sang “What’s Up?” (“What’s going on?”) in 1993?","4 Non Blondes"],
+["Which Korean artist had “Gangnam Style”?","Psy"],
+["Who sang “Spirit in the Sky” (1969)?","Norman Greenbaum"],
+["Which band sang “Teenage Dirtbag” (2000)?","Wheatus"]],
+"Sports":[
+["Which sport uses a shuttlecock?","Badminton"],
+["What is a perfect score in bowling?","300"],
+["Which MLB player broke the color barrier in 1947?","Jackie Robinson"],
+["Which tennis Grand Slam is played on clay?","French Open (Roland-Garros)"],
+["Which trophy goes to the NHL playoff champion?","Stanley Cup"],
+["How long is a marathon?","26.2 miles"],
+["Who holds the MLB career home run record?","Barry Bonds (762)"],
+["Michael Jordan won all six of his NBA titles with which team?","Chicago Bulls"],
+["Which country won the first FIFA World Cup in 1930?","Uruguay"],
+["Which golfer has the most men’s major championships, with 18?","Jack Nicklaus"],
+["Which horse race is called “the Run for the Roses”?","Kentucky Derby"],
+["What jersey number did Wayne Gretzky wear (now retired league-wide)?","99"],
+["Name the three races of horse racing’s Triple Crown.","Kentucky Derby, Preakness Stakes, Belmont Stakes"],
+["How many players does each team have on the field in soccer?","11"],
+["In what sport would you hear “love” as a score?","Tennis"],
+["How many holes are played in a regulation round of golf?","18"]],
+"Olympics":[
+["What are the five colors of the Olympic rings?","Blue, yellow, black, green, red"],
+["Who has won the most Olympic medals ever?","Michael Phelps (28)"],
+["Where were the first modern Olympics held, in 1896?","Athens"],
+["Who won four golds at the 1936 Berlin Olympics?","Jesse Owens"],
+["Which U.S. city hosts the 2028 Summer Olympics?","Los Angeles"],
+["In 1980’s “Miracle on Ice,” the U.S. beat which country?","Soviet Union"],
+["Who was the first gymnast to score a perfect 10, in 1976?","Nadia Comăneci"],
+["Which country is sprinter Usain Bolt from?","Jamaica"],
+["Which Italian pairing hosted the 2026 Winter Olympics?","Milan–Cortina"],
+["What winter sport combines cross-country skiing and rifle shooting?","Biathlon"],
+["Which dance sport made its Olympic debut at Paris 2024?","Breaking (breakdancing)"],
+["Name one of the two cities to host the Summer Olympics three times.","London or Paris"],
+["In which sport do athletes race down an icy track lying face-up, feet first?","Luge"],
+["Which city hosted the 1996 Summer Olympics?","Atlanta"],
+["Which swimmer won 7 golds at the 1972 Munich Olympics?","Mark Spitz"],
+["The Olympic flame is lit using the sun’s rays in which country?","Greece (Olympia)"]],
+"Literature":[
+["Who wrote “1984”?","George Orwell"],
+["“Call me Ishmael” opens which novel?","Moby-Dick"],
+["Who wrote “Pride and Prejudice”?","Jane Austen"],
+["Who wrote “The Great Gatsby”?","F. Scott Fitzgerald"],
+["Which Shakespeare play features Shylock?","The Merchant of Venice"],
+["Who wrote “To Kill a Mockingbird”?","Harper Lee"],
+["Which ancient Greek poet is credited with “The Odyssey”?","Homer"],
+["Which fictional detective lived at 221B Baker Street?","Sherlock Holmes"],
+["Who wrote “The Catcher in the Rye”?","J.D. Salinger"],
+["Who wrote “Frankenstein”?","Mary Shelley"],
+["Which Steinbeck novel follows the Joad family?","The Grapes of Wrath"],
+["Who wrote “One Hundred Years of Solitude”?","Gabriel García Márquez"],
+["What was Dr. Seuss’s real name?","Theodor Seuss Geisel"],
+["Who wrote the poem “The Raven”?","Edgar Allan Poe"],
+["Who wrote “War and Peace”?","Leo Tolstoy"],
+["What is the name of the whale-hunting captain in Moby-Dick?","Captain Ahab"]],
+"Math":[
+["What is pi to five decimal places?","3.14159"],
+["How many sides does a dodecagon have?","12"],
+["What is the only even prime number?","2"],
+["What do the interior angles of a triangle add up to?","180°"],
+["What comes next: 1, 1, 2, 3, 5, 8, 13…?","21"],
+["What is 7 factorial (7!)?","5,040"],
+["What is the Pythagorean theorem?","a² + b² = c²"],
+["Which Roman numeral stands for 500?","D"],
+["What is 2 to the 10th power?","1,024"],
+["What is the longest side of a right triangle called?","Hypotenuse"],
+["A googol is 1 followed by how many zeros?","100"],
+["What is the formula for the area of a circle?","πr²"],
+["What is the Roman numeral for 1,000?","M"],
+["How many degrees is each interior angle of a regular hexagon?","120°"],
+["What is the square root of 169?","13"],
+["What do you call a number that reads the same backward and forward, like 1221?","A palindrome"]],
+"Biology":[
+["Which organelle is called the powerhouse of the cell?","Mitochondria"],
+["How many bones are in the adult human body?","206"],
+["What is the largest organ of the human body?","Skin"],
+["How many chambers does the human heart have?","4"],
+["Which blood type is the universal donor?","O negative"],
+["What gas do plants take in for photosynthesis?","Carbon dioxide"],
+["What is the largest animal ever known to have lived?","Blue whale"],
+["Who wrote “On the Origin of Species” (1859)?","Charles Darwin"],
+["What does DNA stand for?","Deoxyribonucleic acid"],
+["What is the smallest bone in the human body?","Stapes (stirrup), in the ear"],
+["How many pairs of chromosomes do humans have?","23"],
+["Which organ produces insulin?","Pancreas"],
+["What is a group of crows called?","A murder"],
+["What is a baby kangaroo called?","Joey"],
+["Which sea creature has three hearts?","Octopus"],
+["Which colored part of the eye controls how much light enters?","Iris"]],
+"Science & Space":[
+["Roughly how fast does light travel?","About 186,000 miles (300,000 km) per second"],
+["What is the largest planet in our solar system?","Jupiter"],
+["At what temperature (°F) does water boil at sea level?","212°F"],
+["Who developed the theory of general relativity?","Albert Einstein"],
+["What is the SI unit of electrical resistance?","Ohm"],
+["What does Newton’s third law say?","Every action has an equal and opposite reaction"],
+["What is the closest star to Earth?","The Sun","Next closest: Proxima Centauri"],
+["What is the hardest natural substance?","Diamond"],
+["At what temperature are Celsius and Fahrenheit equal?","−40"],
+["Who was the first person to walk on the Moon?","Neil Armstrong (1969)"],
+["What is the SI unit of force?","Newton"],
+["Who discovered penicillin in 1928?","Alexander Fleming"],
+["How many planets are in our solar system?","8"],
+["Which scale rates hurricanes from Category 1 to 5?","Saffir–Simpson"],
+["Which planet spins on its side?","Uranus"],
+["What is the term for a substance with a pH below 7?","Acid"]],
+"Periodic Table":[
+["What element has the symbol Au?","Gold"],
+["What element has the symbol Fe?","Iron"],
+["What element has the symbol Na?","Sodium"],
+["What is the lightest element?","Hydrogen"],
+["Which element has atomic number 6?","Carbon"],
+["What element has the symbol K?","Potassium"],
+["What element has the symbol Pb?","Lead"],
+["What is the most abundant gas in Earth’s atmosphere?","Nitrogen (~78%)"],
+["Which metal is liquid at room temperature?","Mercury (Hg)"],
+["What element has the symbol Ag?","Silver"],
+["What element has the symbol W?","Tungsten"],
+["What element has the symbol Sn?","Tin"],
+["Which element is most abundant in Earth’s crust?","Oxygen"],
+["How many elements are on the periodic table?","118"],
+["Which noble gas glows red-orange in classic signs?","Neon"],
+["Which element, symbol He, makes your voice squeaky?","Helium"]],
+"Geology":[
+["What are the three main types of rock?","Igneous, sedimentary, metamorphic"],
+["What scale ranks minerals by hardness?","Mohs scale"],
+["What is the softest mineral on the Mohs scale?","Talc"],
+["What was the supercontinent that broke apart ~200 million years ago?","Pangaea"],
+["What 1935 scale became the classic measure of earthquake magnitude?","Richter scale"],
+["What is the point on the surface directly above an earthquake’s origin?","Epicenter"],
+["Do stalactites hang from the ceiling or rise from the floor?","Hang from the ceiling"],
+["What is molten rock called while it’s still underground?","Magma"],
+["What is the outermost layer of the Earth?","Crust"],
+["Marble is the metamorphosed form of which rock?","Limestone"],
+["The Ring of Fire surrounds which ocean?","Pacific"],
+["What is the tallest mountain above sea level?","Mount Everest"],
+["What is the study of fossils called?","Paleontology"],
+["Quartz is made of which compound?","Silicon dioxide (silica)"],
+["What lies beneath Yellowstone National Park?","A supervolcano (volcanic hotspot)"],
+["What type of rock forms from cooled lava or magma?","Igneous"]],
+"Board Games & Toys":[
+["What is the most expensive property on a standard U.S. Monopoly board?","Boardwalk"],
+["How many tiles does each player hold in Scrabble?","7"],
+["Who invented the Rubik’s Cube in 1974?","Ernő Rubik"],
+["Which chess piece can only move diagonally?","Bishop"],
+["What is the name of Barbie’s boyfriend?","Ken"],
+["How many dice are used in Yahtzee?","5"],
+["LEGO comes from which country?","Denmark"],
+["How many pieces does each player start with in checkers?","12"],
+["How much do you collect for passing Go in Monopoly?","$200"],
+["Name the four railroads in Monopoly.","Reading, Pennsylvania, B&O, Short Line"],
+["Which game features the line “You sunk my battleship!”?","Battleship"],
+["Name the five resources in Settlers of Catan.","Brick, lumber, wool, grain, ore"],
+["How many squares are on a chessboard?","64"],
+["Name the six weapons in classic Clue.","Candlestick, knife, lead pipe, revolver, rope, wrench"],
+["Which toy was the first ever advertised on TV (1952)?","Mr. Potato Head"],
+["Which spring toy was invented by engineer Richard James in the 1940s?","Slinky"]],
+"Inventors":[
+["Who received the 1876 patent for the telephone?","Alexander Graham Bell"],
+["Who invented the phonograph?","Thomas Edison"],
+["Who built the movable-type printing press around 1440?","Johannes Gutenberg"],
+["Where did the Wright brothers make their first flight in 1903?","Kitty Hawk, North Carolina"],
+["Who invented the cotton gin?","Eli Whitney"],
+["Which inventor championed AC electricity and the induction motor?","Nikola Tesla"],
+["Who invented the World Wide Web?","Tim Berners-Lee"],
+["Which inventor of dynamite funded a set of famous prizes?","Alfred Nobel"],
+["Who developed the first widely used polio vaccine?","Jonas Salk"],
+["Whose moving assembly line (1913) made the Model T affordable?","Henry Ford"],
+["The unit of power, the watt, is named for which steam-engine inventor?","James Watt"],
+["Who co-created the telegraph code of dots and dashes?","Samuel Morse"],
+["Which Founding Father invented bifocals and the lightning rod?","Benjamin Franklin"],
+["George Washington Carver is famous for work with which crop?","Peanuts"],
+["Which Italian is credited with inventing radio?","Guglielmo Marconi"],
+["Which young Utah-born inventor demonstrated electronic television in 1927?","Philo Farnsworth"]],
+"History":[
+["In what year did Columbus first reach the Americas?","1492"],
+["In what year was the Magna Carta sealed?","1215"],
+["Who was the first emperor of Rome?","Augustus"],
+["Which ship sank in April 1912?","Titanic"],
+["In what year did World War II end?","1945"],
+["Who was the primary author of the Declaration of Independence?","Thomas Jefferson"],
+["What is the only Ancient Wonder of the World still standing?","Great Pyramid of Giza"],
+["Who was the first female prime minister of the U.K.?","Margaret Thatcher"],
+["“Let them eat cake” is (wrongly) attributed to which queen?","Marie Antoinette"],
+["In what year was the Battle of Hastings?","1066"],
+["Which civilization built Machu Picchu?","Inca"],
+["In what year did the U.S. Civil War begin?","1861"],
+["Which country was first to give women the vote nationally, in 1893?","New Zealand"],
+["What plague killed roughly a third of Europe in the 1300s?","The Black Death"],
+["What attack brought the U.S. into World War II?","Pearl Harbor (Dec. 7, 1941)"],
+["Which explorer’s expedition first circumnavigated the globe?","Ferdinand Magellan’s"]],
+"Geography":[
+["What is the capital of Australia?","Canberra"],
+["What is the smallest country in the world?","Vatican City"],
+["Which U.S. state has the longest coastline?","Alaska"],
+["What is the capital of Canada?","Ottawa"],
+["What is the largest hot desert in the world?","Sahara"],
+["Which country has the largest population?","India","Passed China in 2023"],
+["How many U.S. states border Canada?","13"],
+["Which is the only U.S. state that borders just one other state?","Maine"],
+["What is the capital of Turkey?","Ankara"],
+["Mount Kilimanjaro is in which country?","Tanzania"],
+["What is the deepest point in the ocean?","Mariana Trench (Challenger Deep)"],
+["Which is the largest of the Great Lakes?","Lake Superior"],
+["What is the capital of Brazil?","Brasília"],
+["Which river flows through Baghdad?","Tigris"],
+["What is traditionally considered the longest river in the world?","Nile"],
+["Which country has the most natural lakes?","Canada"]],
+"TV":[
+["What is the coffee shop in Friends called?","Central Perk"],
+["What paper company is The Office set at?","Dunder Mifflin"],
+["What town is Stranger Things set in?","Hawkins, Indiana"],
+["What is the chemistry teacher’s name in Breaking Bad?","Walter White"],
+["What is the longest-running American scripted primetime series?","The Simpsons"],
+["The bar in Cheers is in which city?","Boston"],
+["What is Jerry’s wacky neighbor called in Seinfeld?","Kramer"],
+["Which show is about the fight for the Iron Throne?","Game of Thrones"],
+["Which show is set in Pawnee, Indiana?","Parks and Recreation"],
+["Will Smith moves from West Philadelphia to where?","Bel-Air"],
+["Who hosted Jeopardy! from 1984 to 2020?","Alex Trebek"],
+["Which show features the Bluth family?","Arrested Development"]],
+"Food & Drink":[
+["Which nut is the base of marzipan?","Almond"],
+["What is the main ingredient in guacamole?","Avocado"],
+["Champagne comes from which country?","France"],
+["Which expensive spice comes from crocus flowers?","Saffron"],
+["What is the main ingredient in hummus?","Chickpeas"],
+["What spirit is the base of a margarita?","Tequila"],
+["A Granny Smith is what kind of fruit?","Apple"],
+["Éclairs are made from which type of pastry?","Choux pastry"],
+["Which U.S. state grows the most potatoes?","Idaho"],
+["What does IPA stand for?","India Pale Ale"],
+["Which cheese goes on a traditional Caprese salad?","Mozzarella"],
+["Which country does the dish paella come from?","Spain"]],
+"Art":[
+["Who painted the Mona Lisa?","Leonardo da Vinci"],
+["Who painted the Sistine Chapel ceiling?","Michelangelo"],
+["Who painted “The Starry Night”?","Vincent van Gogh"],
+["Picasso co-founded which art movement?","Cubism"],
+["Who painted “The Persistence of Memory” with its melting clocks?","Salvador Dalí"],
+["Who made the Campbell’s Soup Cans artwork?","Andy Warhol"],
+["Who painted “The Scream”?","Edvard Munch"],
+["In which museum does the Mona Lisa hang?","The Louvre (Paris)"],
+["Who painted “Girl with a Pearl Earring”?","Johannes Vermeer"],
+["Who painted “American Gothic”?","Grant Wood"],
+["Who painted the “Water Lilies” series?","Claude Monet"],
+["Who sculpted “The Thinker”?","Auguste Rodin"]]
+};
+const MORE={"90s Music": [["Which Australian duo sang “Truly Madly Deeply” (1997)?", "Savage Garden"], ["“Torn” (1997) was a hit for which Australian singer?", "Natalie Imbruglia"], ["Which band released “Losing My Religion” (1991)?", "R.E.M."], ["Which rapper-producer released “The Chronic” (1992)?", "Dr. Dre"], ["Who sang “Livin’ la Vida Loca” (1999)?", "Ricky Martin"], ["Which Irish band sang “Zombie” (1994)?", "The Cranberries"], ["Which boy band sang “Tearin’ Up My Heart” (1997)?", "*NSYNC"], ["Whose 1996 debut album was “Reasonable Doubt”?", "Jay-Z"], ["Who sang “I Will Always Love You” for The Bodyguard (1992)?", "Whitney Houston"], ["Which band released “Under the Bridge” (1991)?", "Red Hot Chili Peppers"], ["Who sang “Genie in a Bottle” (1999)?", "Christina Aguilera"], ["Which hip-hop group released “Enter the Wu-Tang (36 Chambers)”?", "Wu-Tang Clan"], ["Which band’s first hit was “Creep” (1992)?", "Radiohead"], ["Who sang “Hero” (1993) and “Fantasy” (1995)?", "Mariah Carey"], ["Whose album “Tragic Kingdom” included “Don’t Speak”?", "No Doubt"], ["“MMMBop” (1997) was by which band of brothers?", "Hanson"], ["Who sang “Believe” (1998), famous for its Auto-Tune effect?", "Cher"], ["Who rapped “Gin and Juice” (1994)?", "Snoop Doggy Dogg"], ["Which band released “Everlong” (1997)?", "Foo Fighters"], ["Who was Nirvana’s lead singer?", "Kurt Cobain"], ["Who sang “Kiss from a Rose” (1994)?", "Seal"], ["Whose debut album was “Ready to Die” (1994)?", "The Notorious B.I.G."], ["Who released the double album “All Eyez on Me” (1996)?", "2Pac (Tupac Shakur)"], ["Which band sang “Bitter Sweet Symphony” (1997)?", "The Verve"], ["Which group sang “Say My Name” (1999)?", "Destiny’s Child"], ["“Iris” (1998) is by which band?", "Goo Goo Dolls"], ["Which Minneapolis band sang “Closing Time” (1998)?", "Semisonic"], ["Who sang “Black or White” (1991)?", "Michael Jackson"], ["Which band released “Siamese Dream” (1993)?", "The Smashing Pumpkins"], ["Which group sang “No Diggity” (1996)?", "Blackstreet"], ["Who rapped “Baby Got Back” (1992)?", "Sir Mix-a-Lot"], ["Which kid rap duo had the hit “Jump” (1992)?", "Kris Kross"], ["Which band sang “Song 2” (“Woo-hoo!”) in 1997?", "Blur"], ["Who sang “Un-Break My Heart” (1996)?", "Toni Braxton"], ["Which country star sang “Man! I Feel Like a Woman!”?", "Shania Twain"], ["Which group sang “Shoop” (1993)?", "Salt-N-Pepa"], ["Which band sang “Mr. Jones” (1993)?", "Counting Crows"], ["Which 1999 Eminem album introduced Slim Shady?", "The Slim Shady LP"], ["Who sang “Barely Breathing” (1996)?", "Duncan Sheik"], ["Chris Cornell fronted which Seattle grunge band?", "Soundgarden"]], "Presidents": [["Who is the only president elected unanimously by the Electoral College?", "George Washington"], ["Whose portrait is on the $20 bill?", "Andrew Jackson"], ["Whose portrait is on the $100 bill — and was he president?", "Benjamin Franklin — never president"], ["Whose portrait is on the $5 bill?", "Abraham Lincoln"], ["Who was the only president who never married?", "James Buchanan"], ["Who was president during the Mexican-American War?", "James K. Polk"], ["Which president issued the Emancipation Proclamation?", "Abraham Lincoln"], ["Which president was impeached twice?", "Donald Trump"], ["Who was president during the Cuban Missile Crisis?", "John F. Kennedy"], ["Which president was a Rhodes Scholar at Oxford?", "Bill Clinton"], ["Which president launched the New Deal?", "Franklin D. Roosevelt"], ["Which president promised Americans a “Square Deal”?", "Theodore Roosevelt"], ["Who was Thomas Jefferson’s first vice president, later infamous for a duel?", "Aaron Burr"], ["Which president delivered the Gettysburg Address?", "Abraham Lincoln"], ["Which president was a five-star general in World War II?", "Dwight D. Eisenhower"], ["Which president signed the Civil Rights Act of 1964?", "Lyndon B. Johnson"], ["Alaska was bought from Russia in 1867 under which president?", "Andrew Johnson"], ["Who was the 44th president?", "Barack Obama"], ["Which president kept a sign reading “The buck stops here”?", "Harry S. Truman"], ["Which president ordered the atomic bombings of Japan?", "Harry S. Truman"], ["Monticello was the home of which president?", "Thomas Jefferson"], ["Who is the only president never elected president or vice president?", "Gerald Ford"], ["Who was Eisenhower’s vice president?", "Richard Nixon"], ["Which president was a peanut farmer from Georgia?", "Jimmy Carter"], ["Which president lived the longest, reaching 100?", "Jimmy Carter"], ["Which president is called the “Father of the Constitution”?", "James Madison"], ["Which president said “Tear down this wall!” in 1987?", "Ronald Reagan"], ["Which president’s 1823 doctrine warned Europe away from the Americas?", "James Monroe"], ["Which president was assassinated in 1901?", "William McKinley"], ["Which president was assassinated in 1881?", "James A. Garfield"], ["Name the two father-son pairs who were both president.", "John Adams & John Quincy Adams; George H. W. Bush & George W. Bush"], ["Which president was the grandson of another president?", "Benjamin Harrison (grandson of William Henry Harrison)"], ["Which president was nicknamed “Old Hickory”?", "Andrew Jackson"], ["Which president was nicknamed “Old Rough and Ready”?", "Zachary Taylor"], ["Name the four presidents on Mount Rushmore.", "Washington, Jefferson, Theodore Roosevelt, Lincoln"], ["Which state has been the birthplace of the most presidents?", "Virginia (8)"], ["Who was president when the stock market crashed in 1929?", "Herbert Hoover"], ["Who is the 47th president?", "Donald Trump"], ["Who was Lincoln’s first vice president?", "Hannibal Hamlin"], ["Which president was Lyndon Johnson’s predecessor?", "John F. Kennedy"]], "Constitution & Government": [["What is the minimum age to be president?", "35"], ["What is the minimum age to serve in the House of Representatives?", "25"], ["How long is a term in the House of Representatives?", "2 years"], ["How many U.S. senators are there?", "100"], ["Who is the official presiding officer of the Senate?", "The Vice President"], ["Which amendment bans cruel and unusual punishment?", "8th"], ["Which amendment protects against unreasonable searches and seizures?", "4th"], ["Which 1868 amendment grants citizenship to everyone born in the U.S.?", "14th"], ["Which amendment established Prohibition?", "18th"], ["Which amendment allowed the federal income tax?", "16th"], ["Which amendment provided for direct election of senators?", "17th"], ["Which amendment forbids forcing citizens to house soldiers?", "3rd"], ["Which amendment guarantees a speedy and public trial?", "6th"], ["Which amendment reserves undelegated powers to the states or people?", "10th"], ["Which 1870 amendment barred denying the vote based on race?", "15th"], ["Which amendment covers presidential disability and succession?", "25th"], ["Which amendment gave Washington, D.C. electoral votes?", "23rd"], ["Which amendment banned poll taxes in federal elections?", "24th"], ["Which amendment was proposed in 1789 but not ratified until 1992?", "27th (congressional pay raises)"], ["Who was the first Chief Justice of the United States?", "John Jay"], ["Who was the first woman on the Supreme Court?", "Sandra Day O’Connor"], ["Who was the first Black Supreme Court justice?", "Thurgood Marshall"], ["Which 1954 case ended legal school segregation?", "Brown v. Board of Education"], ["Which 1966 case requires police to read suspects their rights?", "Miranda v. Arizona"], ["What vote does Congress need to override a veto?", "Two-thirds of both houses"], ["What governing document came before the Constitution?", "The Articles of Confederation"], ["How many states had to ratify the Constitution for it to take effect?", "9 of 13"], ["Which chamber has the power to impeach?", "House of Representatives (the Senate holds the trial)"], ["Who presides over a president’s impeachment trial?", "The Chief Justice"], ["What are the first three words of the Constitution?", "We the People"], ["Which article of the Constitution establishes Congress?", "Article I"], ["How many articles are in the original Constitution?", "7"], ["Hamilton, Madison and Jay wrote which essays urging ratification?", "The Federalist Papers"], ["What body counts the electoral votes in a joint session?", "Congress"], ["How long is a president’s term?", "4 years"], ["Freedom of the press is protected by which amendment?", "1st"], ["Which state was first to ratify the Constitution?", "Delaware"], ["What is the minimum number of House seats each state gets?", "1"], ["The “Elastic Clause” is formally called what?", "The Necessary and Proper Clause"], ["Which amendment guarantees jury trials in civil cases?", "7th"]], "Movies": [["Which 1997 James Cameron film won 11 Oscars?", "Titanic"], ["In Star Wars, who is Luke Skywalker’s father?", "Darth Vader (Anakin Skywalker)"], ["What is the name of the cowboy toy in Toy Story?", "Woody"], ["Who played Rocky Balboa?", "Sylvester Stallone"], ["“There’s no place like home” is from which film?", "The Wizard of Oz"], ["Which 1972 film opens with “I believe in America”?", "The Godfather"], ["Who played Vito Corleone in The Godfather?", "Marlon Brando"], ["Which film was the first non-English-language Best Picture winner?", "Parasite (2019)"], ["“E.T. phone home” is from which 1982 film?", "E.T. the Extra-Terrestrial"], ["How fast must the DeLorean go to time-travel in Back to the Future?", "88 mph"], ["Who directed Psycho (1960)?", "Alfred Hitchcock"], ["Who played Hannibal Lecter in The Silence of the Lambs?", "Anthony Hopkins"], ["What fictional African nation is home to Black Panther?", "Wakanda"], ["Which 1994 Disney film follows Simba?", "The Lion King"], ["Who played Indiana Jones?", "Harrison Ford"], ["Which 1993 Spielberg film won Best Picture?", "Schindler’s List"], ["Which 1979 film’s tagline was “In space no one can hear you scream”?", "Alien"], ["Who played the Joker in The Dark Knight (2008)?", "Heath Ledger"], ["“You can’t handle the truth!” is from which film?", "A Few Good Men"], ["“Show me the money!” is from which film?", "Jerry Maguire"], ["Which 1988 film has Bruce Willis trapped in Nakatomi Plaza?", "Die Hard"], ["Who directed Titanic and Avatar?", "James Cameron"], ["Which 2023 film about the atomic bomb won Best Picture?", "Oppenheimer"], ["Which 2009 film is set on the moon Pandora?", "Avatar"], ["In The Princess Bride, “Hello. My name is ___. You killed my father.”", "Inigo Montoya"], ["Which Pixar film follows a rat who cooks in Paris?", "Ratatouille"], ["Which 1990 film leaves Macaulay Culkin alone at Christmas?", "Home Alone"], ["Who played Ferris Bueller?", "Matthew Broderick"], ["Which 1985 John Hughes film takes place in Saturday detention?", "The Breakfast Club"], ["What is Jack Sparrow’s ship called?", "The Black Pearl"], ["Which actor played both Forrest Gump and Captain Miller in Saving Private Ryan?", "Tom Hanks"], ["Which 1939 film follows Scarlett O’Hara?", "Gone with the Wind"], ["“Who you gonna call?” Which 1984 film?", "Ghostbusters"], ["Which 1999 film features “I see dead people”?", "The Sixth Sense"], ["Who played Neo in The Matrix?", "Keanu Reeves"], ["Which studio made Shrek and Kung Fu Panda?", "DreamWorks Animation"], ["Who played Harry Potter in the films?", "Daniel Radcliffe"], ["“Nobody puts Baby in a corner” is from which film?", "Dirty Dancing"], ["Which 1994 film is set in Shawshank State Prison?", "The Shawshank Redemption"], ["Which 2019 Marvel film concluded the Infinity Saga?", "Avengers: Endgame"]], "One-Hit Wonders": [["Who sang “I’m Too Sexy” (1991)?", "Right Said Fred"], ["Which Canadian band sang “Steal My Sunshine” (1999)?", "Len"], ["Who sang “Rico Suave” (1990)?", "Gerardo"], ["Which New Zealand act sang “How Bizarre” (1996)?", "OMC"], ["Who sang “Kung Fu Fighting” (1974)?", "Carl Douglas"], ["Which Minneapolis group had the hit “Funkytown” (1980)?", "Lipps Inc."], ["Who sang “Mmm Mmm Mmm Mmm” (1993)?", "Crash Test Dummies"], ["Who sang “Breakfast at Tiffany’s” (1995)?", "Deep Blue Something"], ["Who sang “Dancing in the Moonlight” (1972)?", "King Harvest"], ["Who sang “My Sharona” (1979)?", "The Knack"], ["Which band sang “The Safety Dance” (1982)?", "Men Without Hats"], ["Who sang “867-5309/Jenny” (1981)?", "Tommy Tutone"], ["Who sang “Turning Japanese” (1980)?", "The Vapors"], ["Who sang “Groove Is in the Heart” (1990)?", "Deee-Lite"], ["Who sang “I Melt with You” (1982)?", "Modern English"], ["Who had the techno hit “Cotton Eye Joe” (1994)?", "Rednex"], ["Who sang “Two Princes” (1993)?", "Spin Doctors"], ["Which German band sang “Da Da Da” (1982)?", "Trio"], ["Who sang “In the Year 2525” (1969)?", "Zager and Evans"], ["Which group released “Rapper’s Delight” (1979)?", "The Sugarhill Gang"], ["Who had the 1979 hit “Pop Muzik”?", "M"], ["Who rapped “Bust a Move” (1989)?", "Young MC"], ["Which Austrian singer had “Rock Me Amadeus” (1985)?", "Falco"], ["Who sang “Walking on Sunshine” (1985)?", "Katrina and the Waves"], ["Who sang “Kiss Me” (1999)?", "Sixpence None the Richer"], ["Who sang “Bitch” (1997)?", "Meredith Brooks"], ["Which Danish-Norwegian group sang “Barbie Girl” (1997)?", "Aqua"], ["Whose track “Harlem Shake” went viral in 2013?", "Baauer"], ["Which band sang “Butterfly” (2000)?", "Crazy Town"], ["Which British band sang “Unbelievable” (1991)?", "EMF"], ["Who sang “Bad Day” (2006)?", "Daniel Powter"], ["Which Swedish band sang “Lovefool” (1996)?", "The Cardigans"], ["Which Spanish group had “The Ketchup Song (Aserejé)” (2002)?", "Las Ketchup"], ["Which DJ had the 1976 novelty hit “Disco Duck”?", "Rick Dees"], ["Which cartoon band had a #1 hit with “Sugar, Sugar” (1969)?", "The Archies"], ["Who sang “Afternoon Delight” (1976)?", "Starland Vocal Band"], ["Who sang “You Get What You Give” (1998)?", "New Radicals"], ["Who sang “Jump Around” (1992)?", "House of Pain"], ["Who sang “Stacy’s Mom” (2003)?", "Fountains of Wayne"], ["Which Dutch act had a 1983 hit synth cover of “Puttin’ on the Ritz”?", "Taco"]], "Sports": [["How many points is a touchdown worth?", "6"], ["How many players per team are on a basketball court?", "5"], ["How many innings are in a regulation MLB game?", "9"], ["How many periods are in an NHL game?", "3"], ["Which NFL team plays at Lambeau Field?", "Green Bay Packers"], ["The Lakers originally played in which city?", "Minneapolis"], ["Which country has won the most men’s FIFA World Cups?", "Brazil (5)"], ["Who has won the most men’s Grand Slam singles titles?", "Novak Djokovic (24)"], ["Which tennis Grand Slam is played on grass?", "Wimbledon"], ["How far apart are the bases in MLB?", "90 feet"], ["How high is a regulation basketball rim?", "10 feet"], ["What is one under par on a golf hole called?", "Birdie"], ["What is two under par on a golf hole called?", "Eagle"], ["Which boxer, born Cassius Clay, called himself “The Greatest”?", "Muhammad Ali"], ["Which quarterback has won the most Super Bowls?", "Tom Brady (7)"], ["The Ryder Cup is contested in which sport?", "Golf"], ["What color jacket does the Masters winner receive?", "Green"], ["Which race is called “The Greatest Spectacle in Racing”?", "Indianapolis 500"], ["What color jersey does the Tour de France leader wear?", "Yellow"], ["Who holds the NBA career scoring record?", "LeBron James"], ["Which MLB team has won the most World Series?", "New York Yankees (27)"], ["Which team sold Babe Ruth to the Yankees?", "Boston Red Sox"], ["What is the maximum break in snooker?", "147"], ["How many points is a field goal worth in football?", "3"], ["What is the inner bullseye worth in darts?", "50"], ["Which team won the first Super Bowl?", "Green Bay Packers"], ["What does NASCAR stand for?", "National Association for Stock Car Auto Racing"], ["How long is an NBA quarter?", "12 minutes"], ["In which sport do you score “spares” and “strikes”?", "Bowling"], ["Which MLB team won the World Series in 1987 and 1991?", "Minnesota Twins"], ["Which country is the birthplace of modern ice hockey?", "Canada"], ["How many players per side in rugby union?", "15"], ["Who passed Wayne Gretzky in 2025 as the NHL’s all-time goals leader?", "Alex Ovechkin"], ["What is a hat trick in hockey or soccer?", "Three goals by one player in a game"], ["Who won 23 Grand Slam singles titles, the Open Era record for women?", "Serena Williams"], ["The Ashes is a rivalry in which sport?", "Cricket (England vs. Australia)"], ["Which two NFL teams are 0–4 in Super Bowls?", "Minnesota Vikings and Buffalo Bills"], ["How far is the pitcher’s rubber from home plate in MLB?", "60 feet, 6 inches"], ["The pommel horse is an apparatus in which sport?", "Gymnastics"], ["What is Tiger Woods’ real first name?", "Eldrick"]], "Olympics": [["Which town hosted the 1980 Winter Olympics and the “Miracle on Ice”?", "Lake Placid"], ["Which city hosted the 2008 Summer Olympics?", "Beijing"], ["Which city hosted the 2016 Summer Olympics?", "Rio de Janeiro"], ["Which city hosted the 2012 Summer Olympics?", "London"], ["Which city will host the 2032 Summer Olympics?", "Brisbane"], ["Which country will host the 2030 Winter Olympics?", "France (French Alps)"], ["What is the Olympic motto in Latin?", "Citius, Altius, Fortius (Faster, Higher, Stronger)"], ["Who founded the modern Olympic Games?", "Pierre de Coubertin"], ["Which American gymnast has won 11 Olympic medals and has skills named after her?", "Simone Biles"], ["Which U.S. speed skater won all five men’s events at the 1980 Games?", "Eric Heiden"], ["Who won a record eight golds at the 2008 Beijing Games?", "Michael Phelps"], ["What is the 10-event track and field competition called?", "Decathlon"], ["What is the women’s 7-event track and field competition called?", "Heptathlon"], ["Which country has won the most Summer Olympic medals?", "United States"], ["Which country has won the most Winter Olympic medals?", "Norway"], ["In what year did the U.S. boycott the Moscow Olympics?", "1980"], ["Which Olympic race is 42.195 km long?", "Marathon"], ["Dressage is part of which Olympic sport?", "Equestrian"], ["In which Winter sport do players sweep in front of a stone?", "Curling"], ["What was the nickname of the 1992 U.S. men’s basketball team?", "The Dream Team"], ["Which city hosted the 2002 Winter Olympics?", "Salt Lake City"], ["In which Winter sport do athletes ride a sled headfirst?", "Skeleton"], ["Who lit the cauldron at the 1996 Atlanta Games?", "Muhammad Ali"], ["What is Usain Bolt’s 100-meter world record?", "9.58 seconds"], ["Which figure skater was attacked weeks before the 1994 Games?", "Nancy Kerrigan"], ["Which city hosted the 2018 Winter Olympics?", "PyeongChang"], ["Which city became the first to host both Summer and Winter Games, in 2022?", "Beijing"], ["Which Russian city hosted the 2014 Winter Olympics?", "Sochi"], ["How many events are in a pentathlon?", "5"], ["Which throwing event uses a 16-lb (7.26 kg) ball for men?", "Shot put"], ["Name one sport that debuted at the Tokyo 2020 Games.", "Skateboarding, surfing, sport climbing or karate"], ["Which Winter event combines ski jumping and cross-country skiing?", "Nordic combined"], ["Who matched Jesse Owens with four track golds at the 1984 Games?", "Carl Lewis"], ["Which “Flying Finn” won nine distance-running golds in the 1920s?", "Paavo Nurmi"], ["Which U.S. distance freestyler won her first gold at age 15 in 2012?", "Katie Ledecky"], ["Which U.S. city hosted the 1904 Olympics?", "St. Louis"], ["Which country hosted the first Winter Olympics, in 1924?", "France (Chamonix)"], ["What do the five Olympic rings represent?", "The five inhabited continents"], ["The Jamaican bobsled team of “Cool Runnings” competed at which Games?", "Calgary 1988"], ["The “Fosbury Flop” revolutionized which event?", "High jump"]], "Literature": [["Which Shakespeare play contains “To be, or not to be”?", "Hamlet"], ["“It was the best of times, it was the worst of times” opens which novel?", "A Tale of Two Cities"], ["Who wrote “The Old Man and the Sea”?", "Ernest Hemingway"], ["Who wrote “Brave New World”?", "Aldous Huxley"], ["Who wrote “Fahrenheit 451”?", "Ray Bradbury"], ["What does the 451 in “Fahrenheit 451” refer to?", "The temperature at which paper burns"], ["Who wrote “The Hobbit”?", "J.R.R. Tolkien"], ["Who wrote the Harry Potter series?", "J.K. Rowling"], ["Who wrote “Of Mice and Men”?", "John Steinbeck"], ["Who wrote “Little Women”?", "Louisa May Alcott"], ["Who wrote “Jane Eyre”?", "Charlotte Brontë"], ["Who wrote “Wuthering Heights”?", "Emily Brontë"], ["Who wrote “The Adventures of Tom Sawyer”?", "Mark Twain"], ["What was Mark Twain’s real name?", "Samuel Clemens"], ["Who wrote “Animal Farm”?", "George Orwell"], ["Who wrote “Lord of the Flies”?", "William Golding"], ["Who wrote “Don Quixote”?", "Miguel de Cervantes"], ["Who wrote “The Divine Comedy”?", "Dante Alighieri"], ["Who wrote “Les Misérables”?", "Victor Hugo"], ["Who wrote “Dracula”?", "Bram Stoker"], ["Who wrote “Beloved”?", "Toni Morrison"], ["Who wrote “The Scarlet Letter”?", "Nathaniel Hawthorne"], ["What letter does Hester Prynne wear in “The Scarlet Letter”?", "A"], ["What are the two feuding families in “Romeo and Juliet”?", "Montagues and Capulets"], ["Who wrote “The Road” and “No Country for Old Men”?", "Cormac McCarthy"], ["Who wrote “Slaughterhouse-Five”?", "Kurt Vonnegut"], ["Who wrote “Catch-22”?", "Joseph Heller"], ["Who wrote “Charlotte’s Web”?", "E.B. White"], ["Who wrote “A Christmas Carol”?", "Charles Dickens"], ["Who wrote “The Count of Monte Cristo”?", "Alexandre Dumas"], ["Who wrote “Crime and Punishment”?", "Fyodor Dostoevsky"], ["Who wrote “Anna Karenina”?", "Leo Tolstoy"], ["Who wrote “The Handmaid’s Tale”?", "Margaret Atwood"], ["Who wrote “Gone Girl”?", "Gillian Flynn"], ["Who wrote “The Da Vinci Code”?", "Dan Brown"], ["Who wrote the novel “The Shining”?", "Stephen King"], ["Who wrote “Where the Wild Things Are”?", "Maurice Sendak"], ["What is the name of Don Quixote’s squire?", "Sancho Panza"], ["Who wrote “The Canterbury Tales”?", "Geoffrey Chaucer"], ["Which author created detective Hercule Poirot?", "Agatha Christie"]], "Math": [["What is 12 × 12?", "144"], ["What do the interior angles of a quadrilateral add up to?", "360°"], ["How many sides does a heptagon have?", "7"], ["What is the next prime number after 7?", "11"], ["What is 0 factorial (0!)?", "1"], ["What is the cube root of 27?", "3"], ["What is an angle between 90° and 180° called?", "Obtuse"], ["What is an angle smaller than 90° called?", "Acute"], ["What is Euler’s number e to two decimal places?", "2.72"], ["How many edges does a cube have?", "12"], ["How many vertices does a cube have?", "8"], ["Which Roman numeral stands for 50?", "L"], ["What year is MCMXCIX?", "1999"], ["What is the distance around a circle called?", "Circumference"], ["A triangle with no equal sides is called what?", "Scalene"], ["A triangle with exactly two equal sides is called what?", "Isosceles"], ["How many zeros are in one billion?", "9"], ["What is the mean of 2, 4, 6, 8 and 10?", "6"], ["What is the middle value of a sorted list called?", "Median"], ["What is the most frequent value in a data set called?", "Mode"], ["What is 1/8 as a decimal?", "0.125"], ["What is 15 squared?", "225"], ["What is the formula for the circumference of a circle?", "2πr (or πd)"], ["Who is known as the father of geometry?", "Euclid"], ["What is the smallest perfect number?", "6 (1 + 2 + 3)"], ["What is the sum of the whole numbers from 1 to 100?", "5,050"], ["What is 3 to the 4th power?", "81"], ["How many seconds are in an hour?", "3,600"], ["How many feet are in a mile?", "5,280"], ["What 3D shape has a circular base and tapers to a point?", "Cone"], ["Which Greek letter is the symbol for a sum?", "Sigma (Σ)"], ["A line touching a circle at exactly one point is called what?", "Tangent"], ["What is the slope-intercept form of a line?", "y = mx + b"], ["What is 111,111,111 × 111,111,111?", "12,345,678,987,654,321"], ["What is 5 written in binary?", "101"], ["What is a 10-sided polygon called?", "Decagon"], ["Whose “Last Theorem” was finally proven by Andrew Wiles in 1994?", "Pierre de Fermat"], ["What does the imaginary unit i equal?", "The square root of −1"], ["What is 17 × 3?", "51"], ["How many degrees does each angle of an equilateral triangle measure?", "60°"]], "Biology": [["What is the largest bone in the human body?", "Femur"], ["What pigment makes plants green?", "Chlorophyll"], ["Which organs filter blood to make urine?", "Kidneys"], ["What is the largest internal organ?", "Liver"], ["How many teeth does a typical adult have, including wisdom teeth?", "32"], ["Which blood cells fight infection?", "White blood cells"], ["What is the scientific name for modern humans?", "Homo sapiens"], ["Cell division that makes two identical cells is called what?", "Mitosis"], ["Cell division that makes sperm and egg cells is called what?", "Meiosis"], ["Which gland is called the “master gland”?", "Pituitary gland"], ["What is the tallest animal?", "Giraffe"], ["What is the only mammal capable of true flight?", "Bat"], ["What is the largest land animal?", "African elephant"], ["Whose pea-plant experiments founded genetics?", "Gregor Mendel"], ["What are the four bases of DNA?", "Adenine, thymine, guanine, cytosine"], ["What shape is a DNA molecule?", "Double helix"], ["Which two scientists published DNA’s structure in 1953?", "James Watson and Francis Crick"], ["Which vitamin does your skin make from sunlight?", "Vitamin D"], ["Which part of the brain coordinates balance?", "Cerebellum"], ["What is the hardest substance in the human body?", "Tooth enamel"], ["Which animal is called the “ship of the desert”?", "Camel"], ["What do you call an animal that is active at night?", "Nocturnal"], ["How many legs does a spider have?", "8"], ["How many legs does an insect have?", "6"], ["What is a baby goat called?", "A kid"], ["What is a group of lions called?", "A pride"], ["What is a group of owls called?", "A parliament"], ["What is the largest species of shark?", "Whale shark"], ["What is a caterpillar’s change into a butterfly called?", "Metamorphosis"], ["Which blood type is the universal recipient?", "AB positive"], ["Which protein in red blood cells carries oxygen?", "Hemoglobin"], ["What does the large intestine mainly absorb?", "Water"], ["What is the largest living bird?", "Ostrich"], ["What is the study of plants called?", "Botany"], ["What is the study of animals called?", "Zoology"], ["Animals with backbones are called what?", "Vertebrates"], ["Mushrooms belong to which kingdom?", "Fungi"], ["What kind of animal is a Komodo dragon?", "A lizard"], ["Which organelle in plant cells carries out photosynthesis?", "Chloroplast"], ["Besides the platypus, which mammal lays eggs?", "Echidna"]], "Science & Space": [["Which planet is closest to the Sun?", "Mercury"], ["Which is the hottest planet?", "Venus"], ["What galaxy do we live in?", "The Milky Way"], ["What is the nearest large galaxy to the Milky Way?", "Andromeda"], ["At what temperature (°F) does water freeze?", "32°F"], ["What is absolute zero in Celsius?", "−273.15°C"], ["What is the chemical formula for water?", "H₂O"], ["Who formulated the laws of motion and universal gravitation?", "Isaac Newton"], ["In E = mc², what does c stand for?", "The speed of light"], ["What is the SI unit of electric current?", "Ampere (amp)"], ["What is the SI unit of energy?", "Joule"], ["What is the SI unit of frequency?", "Hertz"], ["What is the SI unit of power?", "Watt"], ["What force keeps the planets in orbit around the Sun?", "Gravity"], ["What is the explosion of a dying massive star called?", "Supernova"], ["Which planet was reclassified as a dwarf planet in 2006?", "Pluto"], ["Which layer of the atmosphere do we live in?", "Troposphere"], ["Which atmospheric layer contains the ozone layer?", "Stratosphere"], ["What is the most abundant element in the universe?", "Hydrogen"], ["About how long does sunlight take to reach Earth?", "About 8 minutes"], ["What was the first artificial satellite, launched in 1957?", "Sputnik 1"], ["Who was the first human in space?", "Yuri Gagarin"], ["Which infrared space telescope launched in December 2021?", "James Webb Space Telescope"], ["Roughly how fast does sound travel in air at sea level?", "About 767 mph (343 m/s)"], ["Which subatomic particle has a negative charge?", "Electron"], ["Which subatomic particle has no charge?", "Neutron"], ["What is the center of an atom called?", "Nucleus"], ["A lens that is thicker in the middle is called what?", "Convex"], ["Which color of visible light has the longest wavelength?", "Red"], ["What instrument measures air pressure?", "Barometer"], ["A solid turning straight into a gas is called what?", "Sublimation"], ["Which planet has the shortest day?", "Jupiter (about 10 hours)"], ["A light-year measures what?", "Distance"], ["Which Apollo mission first landed people on the Moon?", "Apollo 11"], ["Which Apollo mission reported “Houston, we’ve had a problem”?", "Apollo 13"], ["Which NASA rover landed on Mars in February 2021?", "Perseverance"], ["What is the boundary of a black hole beyond which nothing escapes?", "Event horizon"], ["Who published the Sun-centered model of the solar system in 1543?", "Nicolaus Copernicus"], ["What is the pH of pure water?", "7"], ["Which physicist is known for the uncertainty principle?", "Werner Heisenberg"]], "Periodic Table": [["What element has the symbol Cu?", "Copper"], ["What element has the symbol Zn?", "Zinc"], ["What element has the symbol Ca?", "Calcium"], ["What element has the symbol Cl?", "Chlorine"], ["What element has the symbol Mg?", "Magnesium"], ["What element has the symbol Al?", "Aluminum"], ["What element has the symbol Si?", "Silicon"], ["What element has the symbol P?", "Phosphorus"], ["What element has the symbol S?", "Sulfur"], ["What element has the symbol Ni?", "Nickel"], ["What element has the symbol Pt?", "Platinum"], ["What element has the symbol U?", "Uranium"], ["What element has the symbol Sb?", "Antimony"], ["What element has the symbol Co?", "Cobalt"], ["What element has the symbol Mn?", "Manganese"], ["What element has the symbol Cr?", "Chromium"], ["What element has the symbol I?", "Iodine"], ["What element has the symbol F?", "Fluorine"], ["What element has the symbol Ti?", "Titanium"], ["What element has the symbol Pu?", "Plutonium"], ["What element has the symbol Rn?", "Radon"], ["What element has the symbol Xe?", "Xenon"], ["What element has the symbol Kr?", "Krypton"], ["What element has the symbol Li?", "Lithium"], ["What element has the symbol Be?", "Beryllium"], ["What element has the symbol B?", "Boron"], ["What element has the symbol Ga?", "Gallium"], ["What element has the symbol Bi, and is in Pepto-Bismol?", "Bismuth"], ["Which element has atomic number 8?", "Oxygen"], ["Which element has atomic number 79?", "Gold"], ["Which element has atomic number 7?", "Nitrogen"], ["Who published the first widely recognized periodic table in 1869?", "Dmitri Mendeleev"], ["What are the horizontal rows of the periodic table called?", "Periods"], ["What are the vertical columns of the periodic table called?", "Groups (families)"], ["Diamonds are made of which element?", "Carbon"], ["What gas has the formula O₃?", "Ozone"], ["Which element is named after Albert Einstein?", "Einsteinium"], ["Which element did Marie Curie name after her home country?", "Polonium (Poland)"], ["Helium, neon and argon belong to which group?", "Noble gases"], ["Pencil “lead” is actually made of what?", "Graphite (a form of carbon)"]], "Geology": [["What layer lies directly beneath Earth’s crust?", "Mantle"], ["Earth’s core is made mostly of which two metals?", "Iron and nickel"], ["Is Earth’s inner core solid or liquid?", "Solid"], ["Is Earth’s outer core solid or liquid?", "Liquid"], ["What are the huge moving slabs of Earth’s crust called?", "Tectonic plates"], ["A boundary where plates slide past each other is called what?", "Transform boundary"], ["What is California’s famous transform fault?", "San Andreas Fault"], ["Which East African valley formed from plates pulling apart?", "Great Rift Valley"], ["The Mid-Atlantic Ridge is which type of plate boundary?", "Divergent"], ["Plates colliding to form the Himalayas is which type of boundary?", "Convergent"], ["What mineral is 10 on the Mohs scale?", "Diamond"], ["What is a scientist who studies earthquakes called?", "Seismologist"], ["What instrument records earthquakes?", "Seismograph"], ["What giant ocean wave is caused by an undersea earthquake?", "Tsunami"], ["Which light, holey volcanic rock can float on water?", "Pumice"], ["What is a hot spring that erupts periodically called?", "Geyser"], ["What is Yellowstone’s most famous geyser?", "Old Faithful"], ["Which Hawaiian volcano is the largest active volcano on Earth?", "Mauna Loa"], ["Which volcano buried Pompeii in AD 79?", "Mount Vesuvius"], ["Which Washington volcano erupted in 1980?", "Mount St. Helens"], ["Coal is which type of rock?", "Sedimentary"], ["Which metamorphic rock forms from shale?", "Slate"], ["Which mineral is table salt?", "Halite"], ["What mineral is known as fool’s gold?", "Pyrite"], ["Rock carried away by wind, water or ice is called what?", "Erosion"], ["What carves a U-shaped valley?", "A glacier"], ["What usually carves a V-shaped valley?", "A river"], ["Which river carved the Grand Canyon?", "Colorado River"], ["Which soft mineral is used to make drywall?", "Gypsum"], ["Red corundum is which gemstone?", "Ruby"], ["Blue corundum is which gemstone?", "Sapphire"], ["What fossilized tree resin often traps ancient insects?", "Amber"], ["Which mineral is 7 on the Mohs scale?", "Quartz"], ["In which geologic era did dinosaurs live?", "Mesozoic"], ["Which geologic era are we living in now?", "Cenozoic"], ["About how old is the Earth?", "About 4.5 billion years"], ["What is a cave formation that rises from the floor called?", "Stalagmite"], ["What is the widely accepted cause of the dinosaurs’ extinction?", "An asteroid impact (Chicxulub)"], ["What is a landscape of sinkholes and caves in limestone called?", "Karst"], ["Minnesota’s Iron Range is mined for which low-grade iron ore?", "Taconite"]], "Board Games & Toys": [["What does Mediterranean Avenue cost in Monopoly?", "$60"], ["What is the Monopoly mascot’s name?", "Rich Uncle Pennybags (Mr. Monopoly)"], ["How many spaces are on a Monopoly board?", "40"], ["How many suspects are in classic Clue?", "6"], ["Which two Scrabble letters are worth 10 points?", "Q and Z"], ["How many tiles are in a standard English Scrabble set?", "100"], ["Which chess piece can jump over others?", "Knight"], ["What is the move where the king and rook move together?", "Castling"], ["Which board game has you collect colored pie wedges?", "Trivial Pursuit"], ["What is the highest number card in Uno?", "9"], ["Which board game has you climb ladders and slide down chutes?", "Chutes and Ladders"], ["Which game has players drop discs to get four in a row?", "Connect Four"], ["Which game has players pull wooden blocks from a tower?", "Jenga"], ["Which company makes Barbie?", "Mattel"], ["Which company owns Monopoly?", "Hasbro"], ["What is the patient’s name in the game Operation?", "Cavity Sam"], ["What handheld did Nintendo release in 1989?", "Game Boy"], ["Which 1980s dolls came with adoption papers?", "Cabbage Patch Kids"], ["Which furry talking toy was the 1998 holiday craze?", "Furby"], ["Which egg-shaped digital pet was a 1990s craze?", "Tamagotchi"], ["Which drawing toy has two knobs and a gray screen?", "Etch A Sketch"], ["Which game is played with 28 dotted rectangular tiles?", "Dominoes"], ["How many checkers does each player have in backgammon?", "15"], ["Which game has you ask yes-or-no questions to find the mystery face?", "Guess Who?"], ["Which party game has teammates guess what you draw?", "Pictionary"], ["Which board game of world conquest has 42 territories?", "Risk"], ["What do players build in Ticket to Ride?", "Train routes"], ["Which Sesame Street toy caused 1996 shopping chaos?", "Tickle Me Elmo"], ["Which construction toy uses metal girders, nuts and bolts?", "Erector Set"], ["Which building toy was invented by Frank Lloyd Wright’s son John?", "Lincoln Logs"], ["Which brand makes foam dart blasters?", "Nerf"], ["Which die-cast car brand is Hot Wheels’ big rival?", "Matchbox"], ["Boardwalk and Park Place are which color group?", "Dark blue"], ["How many pawns does each player have in Sorry!?", "4"], ["Which word game shakes 16 letter cubes in a grid?", "Boggle"], ["In Yahtzee, what is a “Yahtzee”?", "Five of a kind"], ["What does “checkmate” mean?", "The king is attacked and can’t escape"], ["Where are you trying to reach in Candy Land?", "The Candy Castle"], ["Which Clue character is a professor?", "Professor Plum"], ["Which Nintendo plumber debuted in Donkey Kong (1981)?", "Mario"]], "Inventors": [["Whose steamboat Clermont began regular service on the Hudson in 1807?", "Robert Fulton"], ["Who invented the mechanical reaper?", "Cyrus McCormick"], ["Which blacksmith built a successful steel plow in 1837?", "John Deere"], ["Whose name became synonymous with home sewing machines in the 1850s?", "Isaac Singer"], ["Who patented the revolver in 1836?", "Samuel Colt"], ["Who invented vulcanized rubber?", "Charles Goodyear"], ["Whose safety brake made passenger elevators practical?", "Elisha Otis"], ["Who invented the diesel engine?", "Rudolf Diesel"], ["Who built the first practical gasoline automobile in 1885–86?", "Karl Benz"], ["Who invented the Ferris wheel for the 1893 World’s Fair?", "George Ferris"], ["Who invented the raised-dot reading system for the blind?", "Louis Braille"], ["Which Swedish astronomer created a 100-degree temperature scale?", "Anders Celsius"], ["Who invented the mercury thermometer and its temperature scale?", "Daniel Gabriel Fahrenheit"], ["Who invented the first electric battery, the voltaic pile?", "Alessandro Volta"], ["Who discovered electromagnetic induction?", "Michael Faraday"], ["Who co-founded Apple and built the Apple I?", "Steve Wozniak"], ["Who designed the Difference Engine, an early mechanical computer?", "Charles Babbage"], ["Who is often called the first computer programmer?", "Ada Lovelace"], ["Which DuPont chemist invented Kevlar?", "Stephanie Kwolek"], ["Which 3M scientist created the adhesive used on Post-it Notes?", "Spencer Silver"], ["Who developed pasteurization?", "Louis Pasteur"], ["Who discovered X-rays in 1895?", "Wilhelm Röntgen"], ["Which brothers flew the first crewed hot-air balloon in 1783?", "The Montgolfier brothers"], ["Which Renaissance artist sketched early helicopter and parachute designs?", "Leonardo da Vinci"], ["Who invented the disposable safety razor?", "King C. Gillette"], ["Who patented riveted denim jeans with Jacob Davis?", "Levi Strauss"], ["Who invented the Polaroid instant camera?", "Edwin Land"], ["Who founded Kodak and popularized roll film?", "George Eastman"], ["Whose melted candy bar led to the microwave oven?", "Percy Spencer"], ["Who invented the windshield wiper?", "Mary Anderson"], ["Who patented a three-position traffic signal in 1923?", "Garrett Morgan"], ["Who created the first vaccine, for smallpox?", "Edward Jenner"], ["Who invented the stethoscope?", "René Laennec"], ["Who co-invented TCP/IP, the internet’s core protocols?", "Vint Cerf and Bob Kahn"], ["A dentist co-invented a machine for which fair treat in 1897?", "Cotton candy"], ["Who invented the modern zipper?", "Gideon Sundback"], ["Who invented basketball in 1891?", "James Naismith"], ["Which NASA engineer invented the Super Soaker?", "Lonnie Johnson"], ["Which Medtronic co-founder built the first wearable battery pacemaker?", "Earl Bakken"], ["Which Motorola engineer made the first handheld cell phone call in 1973?", "Martin Cooper"]], "History": [["In what year was the Declaration of Independence adopted?", "1776"], ["Who led the first expedition to reach the South Pole, in 1911?", "Roald Amundsen"], ["Which ship carried the Pilgrims in 1620?", "Mayflower"], ["In what year did World War I begin?", "1914"], ["Whose assassination triggered World War I?", "Archduke Franz Ferdinand"], ["Who was Britain’s prime minister for most of World War II?", "Winston Churchill"], ["What was the date of D-Day?", "June 6, 1944"], ["Which country gave the U.S. the Statue of Liberty?", "France"], ["Whose refusal to give up her bus seat sparked the Montgomery Bus Boycott?", "Rosa Parks"], ["In what year did the Soviet Union dissolve?", "1991"], ["Which Chinese emperor was buried with the Terracotta Army?", "Qin Shi Huang"], ["Which queen ruled England from 1558 to 1603?", "Elizabeth I"], ["Who founded the Mongol Empire?", "Genghis Khan"], ["Whose tomb did Howard Carter open in 1922?", "Tutankhamun"], ["Who posted the 95 Theses in 1517?", "Martin Luther"], ["Where did Lee surrender to Grant in 1865?", "Appomattox Court House"], ["Which French general crowned himself emperor in 1804?", "Napoleon Bonaparte"], ["Where was Napoleon finally defeated in 1815?", "Waterloo"], ["In what year did the French Revolution begin?", "1789"], ["Which explorer reached India by sea in 1498?", "Vasco da Gama"], ["The Hundred Years’ War was fought between which two countries?", "England and France"], ["How long did the Hundred Years’ War actually last?", "116 years"], ["In what year did humans first land on the Moon?", "1969"], ["Which empire ruled from Constantinople?", "Byzantine Empire"], ["What is Constantinople called today?", "Istanbul"], ["Who was the Aztec ruler when Cortés arrived?", "Moctezuma II"], ["Which Carthaginian general crossed the Alps with elephants?", "Hannibal"], ["In what year did the stock market crash that began the Great Depression?", "1929"], ["Which 1863 battle in Pennsylvania was a turning point of the Civil War?", "Gettysburg"], ["Who led the Soviet Union during World War II?", "Joseph Stalin"], ["Which 1945 conference brought together Churchill, Roosevelt and Stalin?", "Yalta Conference"], ["Which country put the first satellite in orbit?", "Soviet Union"], ["Which party seized power in Russia’s October Revolution of 1917?", "The Bolsheviks"], ["Who was the first European to see the Pacific from the Americas, in 1513?", "Vasco Núñez de Balboa"], ["What were the names of Columbus’s three ships?", "Niña, Pinta and Santa María"], ["Who was assassinated on the Ides of March, 44 BC?", "Julius Caesar"], ["What date are the Ides of March?", "March 15"], ["Who became South Africa’s first Black president in 1994?", "Nelson Mandela"], ["In what year did the Chernobyl disaster happen?", "1986"], ["In which country is Stonehenge?", "England"]], "Geography": [["What is the capital of New Zealand?", "Wellington"], ["What is the capital of Switzerland?", "Bern"], ["What is the capital of Morocco?", "Rabat"], ["What is the capital of Vietnam?", "Hanoi"], ["What is the capital of Nigeria?", "Abuja"], ["What is the capital of Pakistan?", "Islamabad"], ["What is the capital of Kenya?", "Nairobi"], ["What is the capital of Peru?", "Lima"], ["What is the capital of Argentina?", "Buenos Aires"], ["What is the capital of South Korea?", "Seoul"], ["What is the capital of Norway?", "Oslo"], ["What is the largest country by area?", "Russia"], ["What is the largest continent?", "Asia"], ["What is the smallest continent?", "Australia"], ["What is the capital of Minnesota?", "St. Paul"], ["What is the longest river in the United States?", "Missouri River"], ["Which state calls itself the “Land of 10,000 Lakes”?", "Minnesota"], ["What is the tallest peak in North America?", "Denali"], ["Which mountain range is the traditional border between Europe and Asia?", "Ural Mountains"], ["What is the largest island in the world?", "Greenland"], ["Most of the Amazon River flows through which country?", "Brazil"], ["Which continent has no permanent residents?", "Antarctica"], ["Which African country was once called Abyssinia?", "Ethiopia"], ["What is the capital of Iceland?", "Reykjavík"], ["Which strait separates Spain and Morocco?", "Strait of Gibraltar"], ["Which canal links the Atlantic and Pacific oceans?", "Panama Canal"], ["The Suez Canal connects the Mediterranean to which sea?", "Red Sea"], ["Which two countries share the world’s longest international border?", "United States and Canada"], ["The lowest point on land is the shore of which body of water?", "Dead Sea"], ["What is the capital of Idaho?", "Boise"], ["What is the capital of Texas?", "Austin"], ["What is the capital of New York State?", "Albany"], ["Which state is home to the Grand Canyon?", "Arizona"], ["What is the most populous U.S. state?", "California"], ["Which country is shaped like a boot?", "Italy"], ["Timbuktu is in which country?", "Mali"], ["What is the capital of Portugal?", "Lisbon"], ["Which lake is considered the main source of the White Nile?", "Lake Victoria"], ["Which country has the largest Muslim population?", "Indonesia"], ["Which country is completely surrounded by South Africa?", "Lesotho"]], "TV": [["What is Ross Geller’s job in Friends?", "Paleontologist"], ["Who is the regional manager in The Office (U.S.)?", "Michael Scott"], ["What is Homer Simpson’s favorite beer?", "Duff"], ["What is Eleven’s favorite food in Stranger Things?", "Eggo waffles"], ["Who is the mob boss at the center of The Sopranos?", "Tony Soprano"], ["What is Walter White’s alias in Breaking Bad?", "Heisenberg"], ["Which show follows ad man Don Draper?", "Mad Men"], ["What nickname does Seinfeld give the strict soup vendor?", "The Soup Nazi"], ["Which sitcom is set at Sacred Heart Hospital?", "Scrubs"], ["What is the bar in How I Met Your Mother called?", "MacLaren’s Pub"], ["Which sitcom follows the Dunphys and Pritchetts?", "Modern Family"], ["Which town is The Andy Griffith Show set in?", "Mayberry"], ["Who lives in a pineapple under the sea?", "SpongeBob SquarePants"], ["What is the name of SpongeBob’s starfish best friend?", "Patrick Star"], ["What is the Stark family motto in Game of Thrones?", "Winter is coming"], ["Who played Rachel Green in Friends?", "Jennifer Aniston"], ["Which Pennsylvania city is The Office set in?", "Scranton"], ["What does Dwight Schrute grow on his farm?", "Beets"], ["On which game show are contestants told to “come on down”?", "The Price Is Right"], ["On which game show does Vanna White reveal letters?", "Wheel of Fortune"], ["Who played Ron Swanson in Parks and Recreation?", "Nick Offerman"], ["Which sitcom follows the Tanner family in San Francisco?", "Full House"], ["Which 1970s sitcom set in Milwaukee featured the Fonz?", "Happy Days"], ["The Mary Tyler Moore Show was set in which city?", "Minneapolis"], ["Which sitcom stars physicist Sheldon Cooper?", "The Big Bang Theory"], ["Which Korean Netflix series is about a deadly children’s-games contest?", "Squid Game"], ["What sport does Ted Lasso coach?", "Soccer (football)"], ["What is the family’s last name in Succession?", "Roy"], ["Which 1960s sitcom stranded seven castaways on an island?", "Gilligan’s Island"], ["What was the hospital’s original name in Grey’s Anatomy?", "Seattle Grace"], ["Who created The Simpsons?", "Matt Groening"], ["Which children’s show features Big Bird?", "Sesame Street"], ["Which channel launched in 1981 with “Video Killed the Radio Star”?", "MTV"], ["Which show opens with “Live from New York, it’s Saturday night!”?", "Saturday Night Live"], ["Which HBO crime drama is set in Baltimore?", "The Wire"], ["Which war is M*A*S*H set during?", "Korean War"], ["What is the bartender Sam’s last name in Cheers?", "Malone"], ["Which Netflix series dramatized Pablo Escobar?", "Narcos"], ["What color is the TARDIS in Doctor Who?", "Blue"], ["Who hosted The Tonight Show from 1962 to 1992?", "Johnny Carson"]], "Food & Drink": [["What herb is the main ingredient in traditional pesto?", "Basil"], ["Sushi comes from which country?", "Japan"], ["Single malt Scotch whisky is made from which grain?", "Malted barley"], ["Bourbon must be made from at least 51% of which grain?", "Corn"], ["Which spice gives curry its yellow color?", "Turmeric"], ["What spirit is in a mojito?", "Rum"], ["A White Russian is vodka, cream and what?", "Coffee liqueur (Kahlúa)"], ["A classic martini is gin and what?", "Dry vermouth"], ["Which country produces the most coffee?", "Brazil"], ["Which pasta’s name means “little tongues”?", "Linguine"], ["Filet mignon is cut from which part of the cow?", "Tenderloin"], ["Pho comes from which country?", "Vietnam"], ["Which vegetable gives borscht its color?", "Beets"], ["Traditional lox is made from which fish?", "Salmon"], ["Which smoky agave spirit is tequila’s cousin?", "Mezcal"], ["Which is hottest: jalapeño, habanero or Carolina Reaper?", "Carolina Reaper"], ["What scale measures how spicy a pepper is?", "Scoville scale"], ["Which spiky Southeast Asian fruit is famous for its smell?", "Durian"], ["Guinness is which style of beer?", "Stout (Irish dry stout)"], ["A Bloody Mary is vodka and what main mixer?", "Tomato juice"], ["A Moscow Mule is traditionally served in what?", "A copper mug"], ["Buffalo wings come from which city?", "Buffalo, New York"], ["The Minneapolis Juicy Lucy burger has what sealed inside the patty?", "Melted cheese"], ["Minnesota hotdish is classically topped with what?", "Tater Tots"], ["Which sauce is butter, egg yolk and lemon juice?", "Hollandaise"], ["Which French mother sauce is milk thickened with a roux?", "Béchamel"], ["What is the base of tzatziki?", "Yogurt (with cucumber)"], ["Pizza Margherita comes from which Italian city?", "Naples"], ["Which Italian dessert’s name means “pick me up”?", "Tiramisu"], ["What is the creamy Italian rice dish stirred with broth?", "Risotto"], ["A shiitake is what kind of food?", "Mushroom"], ["Hawaiian poi is made from which root?", "Taro"], ["Gouda cheese comes from which country?", "Netherlands"], ["After water, what is the world’s most consumed beverage?", "Tea"], ["Which candy bar was named after the Mars family’s horse?", "Snickers"], ["Tony the Tiger is the mascot of which cereal?", "Frosted Flakes"], ["Which company makes Twinkies?", "Hostess"], ["Wasabi comes from which part of the wasabi plant?", "The rhizome (stem/root)"], ["Miso is a fermented paste made mainly from what?", "Soybeans"], ["Mojitos are muddled with lime and which herb?", "Mint"]], "Art": [["Who painted “The Last Supper”?", "Leonardo da Vinci"], ["Who sculpted the statue “David” (1504)?", "Michelangelo"], ["Who painted “The Birth of Venus”?", "Sandro Botticelli"], ["Who painted “Guernica”?", "Pablo Picasso"], ["Which Dutch master painted “The Night Watch”?", "Rembrandt"], ["Monet is the leading figure of which art movement?", "Impressionism"], ["Who painted a famous series of “Sunflowers”?", "Vincent van Gogh"], ["Who painted the gold-leaf masterpiece “The Kiss”?", "Gustav Klimt"], ["Which French artist is famous for paintings of ballet dancers?", "Edgar Degas"], ["Which pointillist painted “A Sunday Afternoon on the Island of La Grande Jatte”?", "Georges Seurat"], ["Who painted “Nighthawks”?", "Edward Hopper"], ["Which artist is famous for drip paintings?", "Jackson Pollock"], ["Which pop artist painted comic-strip works like “Whaam!”?", "Roy Lichtenstein"], ["Which Mexican painter is known for her self-portraits?", "Frida Kahlo"], ["Which muralist was Frida Kahlo’s husband?", "Diego Rivera"], ["Who painted “The Son of Man,” the man with an apple over his face?", "René Magritte"], ["Who painted “Liberty Leading the People”?", "Eugène Delacroix"], ["Which Madrid museum houses “Las Meninas”?", "The Prado"], ["Who painted “Las Meninas”?", "Diego Velázquez"], ["Who painted “The Garden of Earthly Delights”?", "Hieronymus Bosch"], ["Who made the woodblock print “The Great Wave off Kanagawa”?", "Hokusai"], ["Who designed the Statue of Liberty?", "Frédéric Auguste Bartholdi"], ["Which architect designed Fallingwater?", "Frank Lloyd Wright"], ["What is painting on wet plaster called?", "Fresco"], ["Which British street artist’s painting shredded itself at auction in 2018?", "Banksy"], ["What are the three traditional primary colors?", "Red, yellow, blue"], ["Dalí and Magritte belong to which art movement?", "Surrealism"], ["Who painted “Whistler’s Mother”?", "James McNeill Whistler"], ["Who painted “Christina’s World”?", "Andrew Wyeth"], ["Which Minneapolis museum’s sculpture garden has “Spoonbridge and Cherry”?", "Walker Art Center"], ["Which Monet painting gave Impressionism its name?", "Impression, Sunrise"], ["Which painter famously cut off part of his own ear?", "Vincent van Gogh"], ["Which architect designed Barcelona’s Sagrada Família?", "Antoni Gaudí"], ["Who painted “The Arnolfini Portrait”?", "Jan van Eyck"], ["Which artist made the giant shiny “Balloon Dog” sculptures?", "Jeff Koons"], ["Who painted “The Hay Wain”?", "John Constable"], ["Which New York museum owns “The Starry Night”?", "Museum of Modern Art (MoMA)"], ["Which artist is famous for large flower paintings and New Mexico landscapes?", "Georgia O’Keeffe"], ["Who painted grid works like “Composition with Red, Blue and Yellow”?", "Piet Mondrian"], ["Who painted “The Death of Marat”?", "Jacques-Louis David"]]};
+for(const k in MORE)C[k].push(...MORE[k]);
+const MORE2={"Cartoons": [["Who is Scooby-Doo’s best friend and owner?", "Shaggy"], ["Name the four Teenage Mutant Ninja Turtles.", "Leonardo, Michelangelo, Donatello, Raphael"], ["Which hunter is always chasing Bugs Bunny?", "Elmer Fudd"], ["What company makes all of Wile E. Coyote’s gadgets?", "Acme"], ["What town do the Flintstones live in?", "Bedrock"], ["What is the Jetsons’ dog named?", "Astro"], ["Who is Fred Flintstone’s best friend?", "Barney Rubble"], ["What breed of dog is Scooby-Doo?", "Great Dane"], ["Who is the brave baby with glasses who leads the Rugrats?", "Tommy Pickles"], ["Name the three Powerpuff Girls.", "Blossom, Bubbles and Buttercup"], ["Who is the evil wizard who hunts the Smurfs?", "Gargamel"], ["What does Hank Hill sell in King of the Hill?", "Propane and propane accessories"], ["Which Nickelodeon kid has a football-shaped head?", "Arnold (Hey Arnold!)"], ["What is Doug’s last name in the Nickelodeon cartoon?", "Funnie"], ["Which lab mice try to take over the world every night?", "Pinky and the Brain"], ["What is Garfield’s favorite food?", "Lasagna"], ["Who says “What’s up, Doc?”", "Bugs Bunny"], ["Name the three Warner siblings in Animaniacs.", "Yakko, Wakko and Dot"], ["Which cartoon cat is always after Tweety?", "Sylvester"], ["What are Timmy Turner’s fairy godparents named?", "Cosmo and Wanda"], ["Which Cartoon Network show is set in the Land of Ooo?", "Adventure Time"], ["Who is Popeye’s girlfriend?", "Olive Oyl"], ["What gives Popeye his strength?", "Spinach"], ["What 1928 cartoon was Mickey Mouse’s first with synchronized sound?", "Steamboat Willie"], ["What is Dexter’s sister’s name in Dexter’s Laboratory?", "Dee Dee"], ["What is Bluey’s little sister’s name?", "Bingo"], ["Which Disney duck wears a sailor shirt and no pants?", "Donald Duck"], ["Who created Family Guy?", "Seth MacFarlane"], ["In which state is South Park set?", "Colorado"], ["What kind of animal is Snoopy’s friend Woodstock?", "A bird"], ["Who is Charlie Brown’s blanket-carrying friend?", "Linus"], ["What is the name of the talking sponge’s grumpy squid neighbor?", "Squidward Tentacles"], ["Which studio created Yogi Bear, Scooby-Doo and The Flintstones?", "Hanna-Barbera"], ["What is the name of Yogi Bear’s sidekick?", "Boo-Boo"], ["Which Looney Tunes character is a Tasmanian devil?", "Taz"], ["In which cartoon does Ash Ketchum train Pikachu?", "Pokémon"]], "Famous Toys": [["Which modeling compound was originally sold as wallpaper cleaner?", "Play-Doh"], ["Which company makes Hot Wheels?", "Mattel"], ["In what year did Hot Wheels debut?", "1968"], ["What is Barbie’s full name?", "Barbara Millicent Roberts"], ["Which 1964 toy was billed as “America’s movable fighting man”?", "G.I. Joe"], ["Which company made Beanie Babies?", "Ty"], ["What 1975 fad was literally a rock in a box?", "Pet Rock"], ["Which doll brand sells historical characters like Samantha and Kit?", "American Girl"], ["Which toy line features Optimus Prime and Megatron?", "Transformers"], ["Which big-headed fashion dolls challenged Barbie in the 2000s?", "Bratz"], ["What originally heated the Easy-Bake Oven?", "A light bulb"], ["Which spinning gadget was the big fidget fad of 2017?", "Fidget spinner"], ["Which 1985 talking teddy bear read stories from a cassette?", "Teddy Ruxpin"], ["Which plastic hoop sold millions in 1958?", "Hula Hoop"], ["Which company made both the Hula Hoop and the Frisbee famous?", "Wham-O"], ["Which toy lets you click through 3D pictures on a reel?", "View-Master"], ["Which toy has you push colored pegs into a lit-up screen?", "Lite-Brite"], ["What is the name of Barbie’s younger sister, introduced in 1964?", "Skipper"], ["Which Japanese company makes Tamagotchi?", "Bandai"], ["Which spinning-top battle toy was a 2000s craze?", "Beyblade"], ["Which interactive toys hatch out of eggs (2016)?", "Hatchimals"], ["Which 1970s craft toy shrinks when baked in the oven?", "Shrinky Dinks"], ["Which 1978 electronic game flashes colors you must repeat?", "Simon"], ["Which fortune-telling toy has an icosahedron floating in dye?", "Magic 8 Ball"], ["How many different answers does a Magic 8 Ball give?", "20"], ["Which toy company is known for Little People and the Corn Popper?", "Fisher-Price"], ["Which Pokémon is the franchise’s yellow mascot?", "Pikachu"], ["Which plastic building-brick brand is LEGO’s Canadian rival?", "Mega Bloks"], ["Which toy is a spool on a string used to “walk the dog”?", "Yo-yo"], ["What bouncy ball did Wham-O release in 1965?", "Super Ball"], ["Which 1960 Mattel doll talked when you pulled her string?", "Chatty Cathy"], ["Which bear-making retail chain opened in St. Louis in 1997?", "Build-A-Bear Workshop"], ["Which toy company makes Monopoly and Play-Doh?", "Hasbro"], ["Which stretchy toy has a man with an elastic body (1976)?", "Stretch Armstrong"], ["Which classic wooden toy-train brand comes from Sweden?", "BRIO"]], "Video Games": [["Which company created Mario?", "Nintendo"], ["What is Mario’s brother’s name?", "Luigi"], ["Which princess does Mario usually rescue?", "Princess Peach"], ["What is the hero’s name in The Legend of Zelda?", "Link"], ["Name the four ghosts in Pac-Man.", "Blinky, Pinky, Inky and Clyde"], ["Which game features Creepers and Endermen?", "Minecraft"], ["What is the best-selling video game of all time?", "Minecraft"], ["Which company makes the Xbox?", "Microsoft"], ["Which falling-block puzzle game came from the Soviet Union?", "Tetris"], ["What is Sega’s blue hedgehog called?", "Sonic"], ["Which game series stars Master Chief?", "Halo"], ["What is Nintendo’s pink puffball hero called?", "Kirby"], ["Grand Theft Auto V is set in which fictional city?", "Los Santos"], ["Which 2006 Nintendo console used motion controllers?", "Wii"], ["What was Atari’s first big arcade hit (1972)?", "Pong"], ["Which battle royale game ends with a “Victory Royale”?", "Fortnite"], ["What was Mario originally called in Donkey Kong?", "Jumpman"], ["Which Nintendo console from 2017 works both handheld and docked?", "Nintendo Switch"], ["Which fighting game series is known for “Fatalities”?", "Mortal Kombat"], ["“Up, up, down, down, left, right, left, right, B, A” is known as what?", "The Konami Code"], ["In which game series do characters speak Simlish?", "The Sims"], ["Which game has you pay off a loan to Tom Nook?", "Animal Crossing"], ["Which game’s running joke is “The cake is a lie”?", "Portal"], ["Which game series stars Lara Croft?", "Tomb Raider"], ["Which disease killed so many players in The Oregon Trail?", "Dysentery"], ["Which racing series features the dreaded blue shell?", "Mario Kart"], ["What console did Nintendo release in North America in 1985?", "NES (Nintendo Entertainment System)"], ["Which company made the PlayStation?", "Sony"], ["What color is the extra-life 1-Up mushroom in Super Mario?", "Green"], ["Which 1978 arcade game has you shoot descending rows of aliens?", "Space Invaders"], ["Which game series features Pikachu and trainer battles?", "Pokémon"], ["Which game has you build roller coasters and manage a park?", "RollerCoaster Tycoon"], ["In Super Mario, what does a Fire Flower let you do?", "Throw fireballs"], ["Which Nintendo gorilla wears a red tie?", "Donkey Kong"], ["Which company owns the Call of Duty series today?", "Microsoft (via Activision)"], ["Which Nintendo handheld launched in 1989 with Tetris?", "Game Boy"]], "Brands & Companies": [["IKEA comes from which country?", "Sweden"], ["What did 3M originally stand for?", "Minnesota Mining and Manufacturing"], ["Nike is named after the Greek goddess of what?", "Victory"], ["What was Nike originally called?", "Blue Ribbon Sports"], ["Google was originally called what?", "BackRub"], ["Target is headquartered in which city?", "Minneapolis"], ["What did Amazon sell when it started?", "Books"], ["What creature is on the Starbucks logo?", "A siren (two-tailed mermaid)"], ["Who founded KFC?", "Colonel Harland Sanders"], ["What is the Pillsbury Doughboy’s official name?", "Poppin’ Fresh"], ["Which Minnesota company makes Cheerios?", "General Mills"], ["Which company used the slogan “Think Different”?", "Apple"], ["Which chain’s slogan was “Have It Your Way”?", "Burger King"], ["What does IBM stand for?", "International Business Machines"], ["Which company owns Instagram and WhatsApp?", "Meta"], ["What does H&M stand for?", "Hennes & Mauritz"], ["What does UPS stand for?", "United Parcel Service"], ["Which company makes Sprite?", "Coca-Cola"], ["Which company makes Mountain Dew and Gatorade?", "PepsiCo"], ["Which Minnesota retailer began as a stereo store called Sound of Music?", "Best Buy"], ["Which insurance company’s mascot is a gecko?", "GEICO"], ["Which company does Warren Buffett run?", "Berkshire Hathaway"], ["Which sportswear brand’s logo uses three stripes?", "Adidas"], ["Who founded Wendy’s?", "Dave Thomas"], ["What is the Michelin Man’s real name?", "Bibendum"], ["Which Minnesota company makes SPAM?", "Hormel Foods"], ["What is the name of Target’s dog mascot?", "Bullseye"], ["What color are Tiffany & Co. boxes?", "Tiffany Blue (robin’s-egg blue)"], ["Which company’s logo is a yellow scallop shell?", "Shell"], ["Which fast-food chain’s mascot has a giant ping-pong-ball head?", "Jack in the Box"], ["Which candy and pet-food giant is still privately owned by one family?", "Mars"], ["Which company makes the iPhone?", "Apple"], ["What does the “Kraft” in Kraft Heinz trace back to?", "James L. Kraft, a Chicago cheese seller"], ["Which brand’s slogan is “I’m Lovin’ It”?", "McDonald’s"], ["Which company’s mascot is a green-and-white Jolly Green Giant?", "Green Giant"], ["Which company owns Dairy Queen?", "Berkshire Hathaway"]], "Automakers": [["Which country is Toyota from?", "Japan"], ["Which company makes the Mustang?", "Ford"], ["Which brand makes the Corvette?", "Chevrolet"], ["Which automaker’s logo is four interlocking rings?", "Audi"], ["What does BMW stand for (in English)?", "Bavarian Motor Works"], ["Which automaker’s logo is a prancing horse?", "Ferrari"], ["Which automaker’s logo is a raging bull?", "Lamborghini"], ["What does Volkswagen mean?", "“People’s car”"], ["Which brand makes the Wrangler?", "Jeep"], ["Lexus is the luxury brand of which automaker?", "Toyota"], ["Acura is the luxury brand of which automaker?", "Honda"], ["Infiniti is the luxury brand of which automaker?", "Nissan"], ["Which company makes the 911?", "Porsche"], ["Which automaker’s logo shows the Pleiades star cluster?", "Subaru"], ["Which company makes the Model S, 3, X and Y?", "Tesla"], ["Which pickup has been America’s best-selling vehicle for decades?", "Ford F-150"], ["Which automaker makes the Tacoma and Tundra?", "Toyota"], ["Which company owns Jeep, Ram, Dodge and Chrysler?", "Stellantis"], ["Volvo cars originally come from which country?", "Sweden"], ["Hyundai and Kia are from which country?", "South Korea"], ["Which British carmaker builds James Bond’s DB5?", "Aston Martin"], ["Which company made the original Beetle?", "Volkswagen"], ["Which brand’s logo is known as the “bowtie”?", "Chevrolet"], ["Which GM brand known for the GTO and Firebird was shut down in 2010?", "Pontiac"], ["Which brand’s logo is a three-pointed star?", "Mercedes-Benz"], ["Which Italian brand makes the 500?", "Fiat"], ["Which company makes the Miata?", "Mazda"], ["Which automaker started out as a maker of automatic looms?", "Toyota"], ["Which German company owns Rolls-Royce Motor Cars?", "BMW"], ["What is Ford’s luxury brand?", "Lincoln"], ["Cadillac is owned by which company?", "General Motors"], ["Which car is famous for the Back to the Future time machine?", "DeLorean DMC-12"], ["Which Japanese automaker also makes motorcycles and lawn mowers?", "Honda"], ["Which brand made the Model T?", "Ford"], ["Which company makes the Civic and Accord?", "Honda"], ["Which brand makes the Outback and Forester?", "Subaru"]], "Pixar": [["What was Pixar’s first feature film?", "Toy Story (1995)"], ["Who voices Woody?", "Tom Hanks"], ["Who voices Buzz Lightyear?", "Tim Allen"], ["What is Buzz Lightyear’s catchphrase?", "“To infinity and beyond!”"], ["Which film stars Lightning McQueen?", "Cars"], ["Which film stars Mike and Sulley?", "Monsters, Inc."], ["What kind of fish is Dory?", "Blue tang"], ["What is Nemo’s dad’s name?", "Marlin"], ["Which film follows a trash-compacting robot on an abandoned Earth?", "WALL-E"], ["Which film opens with Carl and Ellie’s life together?", "Up"], ["What is the Wilderness Explorer’s name in Up?", "Russell"], ["Which film is set in the Land of the Dead?", "Coco"], ["Name the five emotions in the original Inside Out.", "Joy, Sadness, Anger, Fear and Disgust"], ["Name one new emotion introduced in Inside Out 2.", "Anxiety, Envy, Ennui or Embarrassment"], ["Which film follows the Parr family?", "The Incredibles"], ["Who is the tiny superhero costume designer in The Incredibles?", "Edna Mode"], ["What is the rat chef’s name in Ratatouille?", "Remy"], ["Which film stars the Scottish princess Merida?", "Brave"], ["What is the name of Woody’s owner in the first three Toy Story films?", "Andy"], ["In which film does a girl turn into a red panda?", "Turning Red"], ["Which film follows sea monsters on the Italian Riviera?", "Luca"], ["Which film follows jazz musician Joe Gardner?", "Soul"], ["What is the name of Pixar’s hopping lamp mascot?", "Luxo Jr."], ["Which film is about ants and a flea circus?", "A Bug’s Life"], ["Which tech founder bought Pixar in 1986?", "Steve Jobs"], ["Which company bought Pixar in 2006?", "Disney"], ["What is the name of the pizza delivery truck hidden in many Pixar films?", "Pizza Planet"], ["What classroom number appears as an Easter egg in Pixar films?", "A113"], ["Which film features Ember and Wade?", "Elemental"], ["Who is the strawberry-scented villain bear in Toy Story 3?", "Lotso"], ["In Cars, what town is Lightning McQueen stranded in?", "Radiator Springs"], ["Which 2025 Pixar film follows a boy mistaken for Earth’s ambassador?", "Elio"], ["What is the piggy bank’s name in Toy Story?", "Hamm"], ["What is the cowgirl’s name in Toy Story 2?", "Jessie"], ["Which film features a sea turtle named Crush?", "Finding Nemo"], ["What is Sulley’s full name in Monsters, Inc.?", "James P. Sullivan"]], "Candy": [["Which company makes Twix?", "Mars"], ["Which company makes Reese’s Peanut Butter Cups?", "Hershey"], ["Who makes Kit Kat in the United States?", "Hershey"], ["Which company makes Snickers?", "Mars"], ["Which company makes Almond Joy and Mounds?", "Hershey"], ["What’s the difference between Almond Joy and Mounds?", "Almond Joy has almonds and milk chocolate; Mounds is dark chocolate, no almonds"], ["Which company makes M&M’s?", "Mars"], ["What do the two M’s in M&M’s stand for?", "Mars & Murrie"], ["Which company makes PayDay?", "Hershey"], ["Which company makes Skittles and Starburst?", "Mars (through Wrigley)"], ["Which company makes Butterfinger today?", "Ferrero (formerly Nestlé)"], ["Which candy’s slogan is “Taste the rainbow”?", "Skittles"], ["Which candy’s jingle is “Gimme a break”?", "Kit Kat"], ["“Sometimes you feel like a nut, sometimes you don’t” advertised which pair?", "Almond Joy and Mounds"], ["Hershey’s chocolate factory town is in which state?", "Pennsylvania"], ["What is the paper strip sticking out of a Hershey’s Kiss called?", "A plume"], ["How many flavors were in the original 3 Musketeers bar?", "Three (chocolate, vanilla, strawberry)"], ["In which city did Frank Mars invent the Milky Way bar in 1923?", "Minneapolis"], ["Pez candy was invented in which country?", "Austria"], ["Which company makes Sour Patch Kids?", "Mondelēz"], ["What nut is rolled around the outside of a PayDay?", "Peanuts"], ["What was the 100 Grand bar originally called?", "$100,000 Bar"], ["Which company makes Twizzlers?", "Hershey"], ["Which candy “melts in your mouth, not in your hand”?", "M&M’s"], ["Which triangular Swiss chocolate bar has the Matterhorn on its box?", "Toblerone"], ["Which Hershey bar is English toffee?", "Heath"], ["Which company makes York Peppermint Patties?", "Hershey"], ["Which company makes Milk Duds?", "Hershey"], ["Which company makes Dove chocolate?", "Mars"], ["Which company makes Baby Ruth?", "Ferrero (formerly Nestlé)"], ["Which company makes Laffy Taffy and Nerds?", "Ferrara (part of the Ferrero family)"], ["Which caramel candy bar is advertised as “two for me, none for you”?", "Twix"], ["What are Reese’s Christmas-tree-shaped peanut butter cups called?", "Reese’s Trees"], ["Which company makes Milky Way and 3 Musketeers?", "Mars"], ["Which company makes Rolo in the United States?", "Hershey"], ["Which company makes Crunch bars today?", "Ferrero (formerly Nestlé)"]], "Music": [["Counting Crows covered “Big Yellow Taxi” in 2002. Who wrote and recorded the original?", "Joni Mitchell (1970)", "Asked at Pub 819 on Nov 30, 2026"], ["Which band covered “Big Yellow Taxi” in 2002, with Vanessa Carlton singing backup?", "Counting Crows", "Asked at Pub 819 on Nov 30, 2026"], ["Which Minneapolis legend recorded “Purple Rain”?", "Prince"], ["Which Minnesota-born songwriter wrote “Blowin’ in the Wind”?", "Bob Dylan"], ["Which band recorded “Hotel California”?", "Eagles"], ["Which band released “The Dark Side of the Moon” (1973)?", "Pink Floyd"], ["Which band released “Aja” (1977)?", "Steely Dan"], ["Who had the definitive hit with “Respect” (1967)?", "Aretha Franklin"], ["Who wrote and first recorded “Hallelujah”?", "Leonard Cohen"], ["Who wrote and first recorded “I Will Always Love You”?", "Dolly Parton"], ["Johnny Cash covered “Hurt.” Which band recorded the original?", "Nine Inch Nails"], ["Who wrote “Nothing Compares 2 U,” made famous by Sinéad O’Connor?", "Prince"], ["Who recorded the original “Tainted Love” in 1964?", "Gloria Jones"], ["Jimi Hendrix covered “All Along the Watchtower.” Who wrote it?", "Bob Dylan"], ["Which band recorded “Stairway to Heaven”?", "Led Zeppelin"], ["Who is known as “The Boss”?", "Bruce Springsteen"], ["Who sang “Piano Man”?", "Billy Joel"], ["Freddie Mercury fronted which band?", "Queen"], ["Who sang “Rolling in the Deep”?", "Adele"], ["Which Taylor Swift album is named after her birth year?", "1989"], ["Which band sang “Mr. Brightside”?", "The Killers"], ["Which band did Paul McCartney form after the Beatles?", "Wings"], ["Which Beatles album cover shows them on a zebra crossing?", "Abbey Road"], ["Luke Combs covered “Fast Car” in 2023. Who wrote the original?", "Tracy Chapman"], ["Which Swedish group sang “Dancing Queen”?", "ABBA"], ["Which band released “Rumours” (1977)?", "Fleetwood Mac"], ["Which band sang “Africa” (1982)?", "Toto"], ["Cyndi Lauper’s “Girls Just Want to Have Fun” was a cover of which songwriter?", "Robert Hazard"], ["Whitney Houston’s “I Wanna Dance with Somebody” came out in what year?", "1987"], ["Which Counting Crows song was featured in Shrek 2?", "Accidentally in Love"], ["Who sang “Like a Rolling Stone”?", "Bob Dylan"], ["Which band had the 1986 hit “Livin’ on a Prayer”?", "Bon Jovi"], ["Which rapper released “Lose Yourself” (2002)?", "Eminem"], ["Who sang “Shake It Off” (2014)?", "Taylor Swift"], ["Which band sang “Don’t Stop Believin’”?", "Journey"], ["Which Minneapolis band’s frontman Paul Westerberg led them through “Alex Chilton”?", "The Replacements"]], "TV": [["What is the family’s last name in Everybody Loves Raymond?", "Barone", "Asked at Pub 819 on Nov 30, 2026"], ["What is Ray Barone’s job in Everybody Loves Raymond?", "Sportswriter"], ["What is the name of Ray’s brother in Everybody Loves Raymond?", "Robert"]]};
+for(const k in MORE2)(C[k]||(C[k]=[])).push(...MORE2[k]);
+const WEAK=["90s Music","Presidents","Movies","Constitution & Government"];
+const HALF=[
+{cat:"Science & Space",t:"Mars, Jupiter or Saturn?",o:["Mars","Jupiter","Saturn"],i:[["Home of the Great Red Spot",1],["Home of Olympus Mons, the tallest volcano",0],["Has the most known moons",2],["Largest planet",1]]},
+{cat:"Constitution & Government",t:"1st, 2nd or 5th Amendment?",o:["1st","2nd","5th"],i:[["Freedom of speech",0],["Right to bear arms",1],["Protection from double jeopardy",2],["Freedom of religion",0]]},
+{cat:"Music",t:"The Beatles, The Rolling Stones or Queen?",o:["Beatles","Stones","Queen"],i:[["“Bohemian Rhapsody”",2],["“(I Can’t Get No) Satisfaction”",1],["“Hey Jude”",0],["“Paint It Black”",1]]},
+{cat:"Biology",t:"Mammal, reptile or amphibian?",o:["Mammal","Reptile","Amphibian"],i:[["Salamander",2],["Platypus",0],["Gecko",1],["Axolotl",2]]},
+{cat:"Movies",t:"Spielberg, Tarantino or Nolan?",o:["Spielberg","Tarantino","Nolan"],i:[["Inception",2],["Jurassic Park",0],["Kill Bill",1],["Oppenheimer",2]]},
+{cat:"Periodic Table",t:"Noble gas, alkali metal or halogen?",o:["Noble gas","Alkali metal","Halogen"],i:[["Argon",0],["Chlorine",2],["Lithium",1],["Fluorine",2]]},
+{cat:"Geology",t:"Igneous, sedimentary or metamorphic?",o:["Igneous","Sedimentary","Metamorphic"],i:[["Granite",0],["Sandstone",1],["Marble",2],["Obsidian",0]]},
+{cat:"Board Games & Toys",t:"Monopoly, Clue or Scrabble?",o:["Monopoly","Clue","Scrabble"],i:[["Colonel Mustard",1],["Free Parking",0],["Triple word score",2],["The Conservatory",1]]},
+{cat:"Literature",t:"Dickens, Twain or Austen?",o:["Dickens","Twain","Austen"],i:[["Great Expectations",0],["Adventures of Huckleberry Finn",1],["Emma",2],["Oliver Twist",0]]},
+{cat:"Olympics",t:"Summer Olympics, Winter Olympics, or not an Olympic sport?",o:["Summer","Winter","Not Olympic"],i:[["Fencing",0],["Ten-pin bowling",2],["Luge",1],["Water polo",0]]},
+{cat:"Inventors",t:"Edison, Tesla or Bell?",o:["Edison","Tesla","Bell"],i:[["Phonograph",0],["AC induction motor",1],["Telephone",2],["Kinetograph motion-picture camera",0]]},
+{cat:"90s Music",t:"Nirvana, Pearl Jam or Soundgarden?",o:["Nirvana","Pearl Jam","Soundgarden"],i:[["“Black Hole Sun”",2],["“Even Flow”",1],["“Come as You Are”",0],["“Spoonman”",2]]},
+{cat:"Constitution & Government",t:"Executive, legislative or judicial branch?",o:["Executive","Legislative","Judicial"],i:[["Vetoes bills",0],["Declares war",1],["Interprets laws",2],["Approves treaties",1]]},
+{cat:"Presidents",t:"Washington, Lincoln or Jefferson — who’s on it?",o:["Washington","Lincoln","Jefferson"],i:[["$1 bill",0],["Penny",1],["Nickel",2],["Quarter",0]]},
+{cat:"Candy",real:1,t:"Mars, Hershey or Ferrero?",o:["Mars","Hershey","Ferrero"],i:[["Twix",0],["Almond Joy",1],["PayDay",1],["Butterfinger",2]]},
+{cat:"Candy",t:"Mars, Hershey or Ferrero?",o:["Mars","Hershey","Ferrero"],i:[["Milky Way",0],["York Peppermint Pattie",1],["Baby Ruth",2],["Dove",0]]},
+{cat:"Candy",t:"Mars, Hershey or Ferrero?",o:["Mars","Hershey","Ferrero"],i:[["3 Musketeers",0],["Heath",1],["Crunch",2],["Reese’s",1]]},
+{cat:"Pixar",t:"Toy Story, Monsters, Inc. or Finding Nemo?",o:["Toy Story","Monsters, Inc.","Finding Nemo"],i:[["Rex",0],["Roz",1],["Crush",2],["Hamm",0]]},
+{cat:"Automakers",t:"Toyota, Honda or Nissan — whose luxury brand or model?",o:["Toyota","Honda","Nissan"],i:[["Lexus",0],["Acura",1],["Infiniti",2],["Civic",1]]},
+{cat:"Cartoons",t:"Looney Tunes, Hanna-Barbera or Disney?",o:["Looney Tunes","Hanna-Barbera","Disney"],i:[["Daffy Duck",0],["Yogi Bear",1],["Goofy",2],["Scooby-Doo",1]]},
+{cat:"Brands & Companies",t:"Coca-Cola, PepsiCo or Keurig Dr Pepper?",o:["Coca-Cola","PepsiCo","Keurig Dr Pepper"],i:[["Sprite",0],["Mountain Dew",1],["7UP",2],["Gatorade",1]]},
+{cat:"Video Games",t:"Nintendo, Sony or Microsoft?",o:["Nintendo","Sony","Microsoft"],i:[["Halo",2],["The Legend of Zelda",0],["God of War",1],["Wii",0]]}
+];
+const FINAL=[
+{t:"Rank these planets by distance from the Sun, closest first",i:["Jupiter","Saturn","Uranus","Neptune"]},
+{t:"Rank these presidents in the order they served, earliest first",i:["James K. Polk (1845)","Abraham Lincoln (1861)","William McKinley (1897)","Calvin Coolidge (1923)"]},
+{t:"Rank these countries by population, largest first",i:["India","China","United States","Indonesia"]},
+{t:"Rank these mountains by height, tallest first",i:["Everest (29,032 ft)","K2 (28,251 ft)","Denali (20,310 ft)","Kilimanjaro (19,341 ft)"]},
+{t:"Rank these films by release year, earliest first",i:["Jaws (1975)","Star Wars (1977)","E.T. (1982)","Jurassic Park (1993)"]},
+{t:"Rank these states by when they joined the Union, earliest first",i:["Delaware (1787)","Ohio (1803)","Minnesota (1858)","Alaska (1959)"]},
+{t:"Rank these elements by atomic number, lowest first",i:["Helium (2)","Carbon (6)","Oxygen (8)","Iron (26)"]},
+{t:"Rank these events in order, earliest first",i:["Declaration of Independence (1776)","Louisiana Purchase (1803)","Civil War begins (1861)","19th Amendment ratified (1920)"]},
+{t:"Rank these albums by release year, earliest first",i:["Nevermind (1991)","Jagged Little Pill (1995)","OK Computer (1997)","…Baby One More Time (1999)"]},
+{t:"Rank these oceans by size, largest first",i:["Pacific","Atlantic","Indian","Arctic"]},
+{t:"Rank these Summer Olympics host cities in order, earliest first",i:["Atlanta (1996)","Sydney (2000)","Beijing (2008)","Rio de Janeiro (2016)"]},
+{t:"Rank these inventions by date, earliest first",i:["Gutenberg printing press (~1440)","Watt steam engine (1769)","Telephone (1876)","Wright Flyer (1903)"]},
+{t:"Rank these animals by top speed, fastest first",i:["Cheetah (~70 mph)","Pronghorn (~55 mph)","Lion (~50 mph)","Greyhound (~45 mph)"]},
+{t:"Rank these amendments by number, lowest first",i:["Women’s suffrage (19th)","Repeal of Prohibition (21st)","Presidential term limits (22nd)","Voting age 18 (26th)"]},
+{real:1,t:"Rank these SNL hosts by number of times hosted, most first",i:["Alec Baldwin (17)","Steve Martin (16)","John Goodman (13)","Chevy Chase (8)"]},
+{t:"Rank these Pixar films by release, earliest first",i:["Monsters, Inc. (2001)","Ratatouille (2007)","Brave (2012)","Coco (2017)"]},
+{t:"Rank these automakers by founding year, earliest first",i:["Ford (1903)","Toyota Motor (1937)","Honda (1948)","Tesla (2003)"]},
+{t:"Rank these candy bars by debut, earliest first",i:["Hershey’s Milk Chocolate Bar (1900)","Milky Way (1923)","Snickers (1930)","Twix (1967)"]},
+{t:"Rank these consoles by U.S. release, earliest first",i:["Atari 2600 (1977)","NES (1985)","PlayStation (1995)","Xbox (2001)"]},
+{t:"Rank these toys by debut, earliest first",i:["Slinky (1945)","Barbie (1959)","G.I. Joe (1964)","Rubik’s Cube (1974)"]}
+];
+const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
+ half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
+const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=126;
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+let stats={},focus=true,pubMix=true,seen={};
+try{stats=JSON.parse(localStorage.getItem('trv-stats')||'{}');seen=JSON.parse(localStorage.getItem('trv-seen')||'{}');focus=localStorage.getItem('trv-focus')!=='0';pubMix=localStorage.getItem('trv-pub')!=='0'}catch(e){}
+const save=()=>{try{localStorage.setItem('trv-stats',JSON.stringify(stats));localStorage.setItem('trv-seen',JSON.stringify(seen));localStorage.setItem('trv-focus',focus?'1':'0');localStorage.setItem('trv-pub',pubMix?'1':'0')}catch(e){}};
+const rec=(cat,ok)=>{const s=stats[cat]||(stats[cat]={c:0,n:0});s.n++;if(ok)s.c++;save()};
+const pct=cat=>{const s=stats[cat];return s&&s.n?Math.round(100*s.c/s.n):null};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)};
+let G=null,S=null;
+
+let page='launch';
+function home(){
+  G=S=null;
+  if(page==='game')return gamePage();
+  if(page==='study')return studyPage();
+  launch();
+}
+function launch(){
+  page='launch';window.scrollTo(0,0);
+  const rank=c=>WEAK.includes(c)?0:PUB.includes(c)?1:2;const cats=Object.keys(C).sort((a,b)=>rank(a)-rank(b));
+  const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
+  document.body.dataset.mode='home';
+  app.innerHTML=`<div class="launch"><div><h1>Monday Night Prep</h1>
+  <p class="lede">Two ways to get ready for Pub 819.</p></div>
+  <div class="jump">
+    <button class="panel game" style="margin:0" data-act="jump" data-to="game"><span class="pips"><i>2</i><i>4</i><i>6</i></span><b>Play a full game</b><span>Rounds, point chips, Frees, halftime and a final wager.</span></button>
+    <button class="panel study" style="margin:0" data-act="jump" data-to="study"><span class="pips"><i>Q</i><i>A</i></span><b>Just flashcards</b><span>No points or rounds. Flip, learn, repeat.</span></button>
+  </div><p class="meta" style="color:var(--onm);margin:0">Your accuracy stays on this phone.</p></div>`;
+}
+const backBar=t=>`<div class="bar"><button class="ghost" data-act="launch">‹ Back</button><b style="margin-left:auto">${t}</b></div>`;
+function gamePage(){
+  page='game';document.body.dataset.mode='game';window.scrollTo(0,0);
+  const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
+  app.innerHTML=backBar('<span class="mode-tag">Game night</span>')+`<section class="pg pop" id="p-game">
+    <h2>Play a full game</h2>
+    <p class="sub">Scored like Monday: assign 2·4·6 then 5·7·9, use your Frees, sweep the halftime, wager on the final.</p>
+    <div class="sheet pop">
+      ${cell('R1','2·4·6')}${cell('R2','2·4·6')}${cell('R3','2·4·6')}${cell('Half','4 + 3','hl')}
+      ${cell('R4','5·7·9')}${cell('R5','5·7·9')}${cell('R6','5·7·9')}${cell('Final','±20','hl')}
+      <div class="foot">
+        <label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on our weak spots</label>
+        <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>
+        <button class="btn" data-act="start">Start a full game</button>
+      </div>
+    </div>
+    <div class="pair">
+      <button class="btn2" data-act="ph"><b>Halftime</b><span>Practice one</span></button>
+      <button class="btn2" data-act="pf"><b>Final</b><span>Practice one</span></button>
+    </div>
+    <h2 style="font-size:26px;margin-top:26px">Replay a Pub 819 night</h2>
+    ${NIGHTS.map((n,k)=>`<div class="sheet night"><div class="nh"><b>${esc(n.d)}</b><button class="btn" data-act="night" data-n="${k}">Replay this mix</button></div>
+      <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+      <p class="meta" style="margin:0">Halftime: ${esc(n.half)} · Final: ${esc(n.fin)}</p></div>`).join('')}
+  </section>
+  <details><summary>How the scoring works here</summary><ul>
+    <li><b>Rounds 1–3:</b> three questions each. Assign 2, 4 and 6 — each value once per round.</li>
+    <li><b>Rounds 4–6:</b> same deal with 5, 7 and 9.</li>
+    <li><b>Free:</b> one per half. Play it on a question and it counts as correct. The first-half Free can cover one miss on the halftime; there is no Free on the final.</li>
+    <li><b>Halftime:</b> four items, three choices. 1 point each, plus 3 bonus if all four are right (7 max).</li>
+    <li><b>Final:</b> put four things in order and wager 0–20. All in order wins the wager; anything off loses it.</li>
+    <li>You grade yourselves — type a guess, reveal, and be honest. Max score is ${MAX}.</li>
+  </ul><p><button class="ghost" data-act="reset">Reset my stats</button></p></details>`;
+}
+function studyPage(){
+  page='study';document.body.dataset.mode='study';window.scrollTo(0,0);
+  const rank=c=>WEAK.includes(c)?0:PUB.includes(c)?1:2;const cats=Object.keys(C).sort((a,b)=>rank(a)-rank(b));
+  app.innerHTML=backBar('<span class="mode-tag">Flashcards</span>')+`<section class="pg pop" id="p-study">
+    <div class="ph"><div><h2>Just brush up</h2>
+    <p class="sub">Pick a category, flip a card, mark whether you knew it. 20 cards a deck.</p></div>
+    <div class="stack" aria-hidden="true"><i></i><i></i><i>Q?</i></div></div>
+    <button class="btn" data-act="study" data-c="__weak" style="display:block;width:100%;text-align:center;margin-bottom:16px">Weak-spot mix</button>
+    <div class="cats">${cats.map(c=>{const p=pct(c),w=WEAK.includes(c);return `<button class="cat ${w?'weak':''}" data-act="study" data-c="${esc(c)}">
+      <b>${esc(c)}</b><small>${C[c].length} cards${w?' · our weak spot':PUB.includes(c)?' · Pub 819':''}${p!==null?` · ${p}% right`:''}</small>
+      <div class="meter"><i style="width:${p||0}%"></i></div></button>`}).join('')}</div>
+  </section>`;
+}
+
+function newGame(stages,nk){
+  const night=nk==null?null:NIGHTS[nk];
+  const used=new Set(),qs=[],cats=Object.keys(C);
+  for(let r=0;r<6&&stages.length>1;r++){const rc=new Set(),round=[];let guard=0;
+    while(round.length<3&&guard++<500){
+      const r=Math.random(),cat=pick(night?night.cats:focus&&r<.35?WEAK:pubMix&&r<.7?PUB:cats);if(rc.has(cat))continue;
+      let av=C[cat].map((_,i)=>i).filter(i=>!used.has(cat+i));if(!av.length)continue;
+      const fresh=av.filter(i=>!seen[cat+'|'+C[cat][i][0]]);
+      if(!fresh.length)C[cat].forEach(d=>delete seen[cat+'|'+d[0]]);else av=fresh;
+      const i=pick(av);used.add(cat+i);rc.add(cat);const d=C[cat][i];seen[cat+'|'+d[0]]=1;round.push({cat,q:d[0],a:d[1],n:d[2]||''});
+    }qs.push(round)}
+  save();
+  const fin=night?FINAL[night.fi]:pick(FINAL);
+  G={stages,nk,qs,si:0,qi:0,score:0,free:[false,false],log:[],rl:[],phase:'intro',v:null,uf:false,guess:'',
+     half:night?HALF[night.hi]:pick(HALF),hs:[null,null,null,null],hf:false,hdone:false,
+     fin,fo:shuf([0,1,2,3]),ord:[],wager:10,fdone:false};
+  show();
+}
+const st=()=>G.stages[G.si];
+const halfOf=s=>(s==='H'||s<=3)?0:1;
+function top(){
+  const s=st(),lab=s==='H'?'Halftime':s==='F'?'Final question':`Round ${s} · ${s<=3?'first':'second'} half`;
+  return `<div class="bar"><button class="ghost" data-act="home">Quit</button><b><span class="mode-tag">Game</span>${lab}</b><div class="score"><b>${G.score}</b> pts</div></div>
+  ${G.stages.length>1?`<div class="dots">${G.stages.map((_,i)=>`<i class="${i<G.si?'done':i===G.si?'on':''}"></i>`).join('')}</div>`:''}`;
+}
+function show(){
+  document.body.dataset.mode='game';
+  window.scrollTo(0,0);
+  if(G.si>=G.stages.length)return results();
+  const s=st();
+  if(s==='H')return halftime();
+  if(s==='F')return finale();
+  if(G.phase==='recap')return recap(s);
+  const h=halfOf(s),R=G.qs[s-1],q=R[G.qi],used=G.rl.map(x=>x.v),left=VALS[h].filter(v=>!used.includes(v));
+  if(G.phase==='intro'){
+    app.innerHTML=top()+`<div class="card pop"><span class="tag">Tonight’s categories</span>
+    <p class="q" style="margin-bottom:10px">Round ${s}: plan your ${VALS[h].join(', ')}</p>
+    <ul class="list" style="margin-bottom:18px">${R.map((x,k)=>{const p=pct(x.cat);return `<li><span class="mark">${k+1}</span><div><b>${esc(x.cat)}</b>${WEAK.includes(x.cat)?' <span class="meta">· weak spot</span>':''}</div><span class="meta">${p!==null?p+'% right':''}</span></li>`}).join('')}</ul>
+    <p class="meta" style="margin:0 0 16px">Free this half: ${G.free[h]?'used':'still available'}</p>
+    <button class="btn" data-act="begin">Start round ${s}</button></div>`;
+    return;
+  }
+  const later=R.slice(G.qi+1).map(x=>x.cat);
+  if(left.length===1)G.v=left[0];
+  const freeOK=!G.free[h];
+  if(G.phase==='ask'){
+    app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${G.qi+1} of 3</span>
+    <p class="q">${esc(q.q)}</p>
+    <label class="l" for="guess">Your answer</label><input type="text" id="guess" autocomplete="off" value="${esc(G.guess)}" placeholder="Write it like you would on the sheet">
+    <label class="l">Assign points</label>
+    <div class="row"><div class="chips">${VALS[h].map(v=>`<button class="chip ${G.v===v?'on':''}" data-act="val" data-v="${v}" ${used.includes(v)?'disabled':''}>${v}</button>`).join('')}</div>
+    ${freeOK?`<button class="freebtn ${G.uf?'on':''}" data-act="free">${G.uf?'Free played':'Play our Free'}</button>`:`<span class="meta">Free used this half</span>`}</div>
+    ${later.length?`<p class="meta" style="margin:14px 0 0">Still to come: <b>${later.map(esc).join(', ')}</b> · values left after this: ${left.filter(v=>v!==G.v).join(', ')||'—'}</p>`:''}
+    <div style="margin-top:20px"><button class="btn" data-act="lock" ${G.v?'':'disabled'}>${G.v?(G.uf?`Lock it in — Free for ${G.v}`:`Lock it in for ${G.v}`):'Pick a point value first'}</button></div></div>`;
+  }else{
+    app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· for ${G.v} pts${G.uf?' · Free':''}</span>
+    <p class="q">${esc(q.q)}</p>
+    ${G.guess?`<p class="meta" style="margin:-6px 0 10px">You wrote: <b>${esc(G.guess)}</b></p>`:''}
+    <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
+    ${G.uf?`<p class="ok"><b>Free played — +${G.v} no matter what.</b></p><button class="btn" data-act="grade" data-ok="1">Next</button>`
+    :`<div class="row"><button class="okb" data-act="grade" data-ok="1">We got it +${G.v}</button><button class="nob" data-act="grade" data-ok="0">We missed it</button></div>`}</div>`;
+  }
+}
+function recap(s){
+  const pts=G.rl.reduce((t,x)=>t+(x.ok?x.v:0),0);
+  app.innerHTML=top()+`<div class="card pop"><span class="tag">Round ${s} done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
+  <ul class="list" style="margin:14px 0 20px">${G.rl.map(lineItem).join('')}</ul>
+  <button class="btn" data-act="nextround">${s===3?'On to halftime':s===6?'On to the final':'Next round'}</button></div>`;
+}
+const lineItem=x=>`<li><span class="mark ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}<div class="meta">${esc(x.a)}${x.free?' · Free':''}</div></div><span class="pts ${x.ok?'ok':'no'}">${x.ok?'+'+x.v:'0'}</span></li>`;
+
+function halftime(){
+  const H=G.half,freeOK=!G.free[0]||G.hf,done=G.hdone;
+  let body=H.i.map((it,k)=>`<div class="hitem"><p>${k+1}. ${esc(it[0])}</p><div class="seg">${H.o.map((o,j)=>{
+    let c=G.hs[k]===j?'on':'';if(done&&j===it[1])c+=' right';
+    return `<button class="${c}" data-act="hs" data-k="${k}" data-j="${j}" ${done?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
+    ${done?`<div class="meta ${G.hs[k]===it[1]?'ok':'no'}" style="margin-top:6px">${G.hs[k]===it[1]?'Right':'Answer: '+esc(H.o[it[1]])}</div>`:''}</div>`).join('');
+  let foot;
+  if(!done)foot=`<div class="row" style="margin-top:16px">${freeOK?`<button class="freebtn ${G.hf?'on':''}" data-act="hfree">${G.hf?'Free played (covers one miss)':'Play our Free'}</button>`:'<span class="meta">First-half Free already used</span>'}
+    <button class="btn" data-act="hsub" ${G.hs.filter(x=>x===null).length>(G.hf?1:0)?'disabled':''}>Turn it in</button></div>`;
+  else foot=`<div class="ans" style="margin-top:16px"><span class="meta">Halftime</span><div class="big">+${G.hpts}</div><div class="meta">${G.hnote}</div></div><button class="btn" data-act="next">${G.stages.length>1?'Start the second half':'See results'}</button>`;
+  app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p><p class="meta" style="margin:0 0 8px">Each choice can be used more than once — or not at all.</p>${body}${foot}</div>`;
+}
+function finale(){
+  const F=G.fin,done=G.fdone;
+  const items=done?[0,1,2,3]:G.fo;
+  app.innerHTML=top()+`<div class="card pop"><span class="tag">Final question</span><p class="q">${esc(F.t)}</p>
+  ${done?'<p class="meta">Correct order:</p>':'<p class="meta">Tap them in order, 1 to 4. Tap again to undo.</p>'}
+  <div class="rank">${items.map(i=>{const r=done?i+1:G.ord.indexOf(i)+1;const mine=G.ord.indexOf(i)+1;
+    return `<button class="${r?'on':''}" data-act="ord" data-i="${i}" ${done?'disabled':''}><span class="n">${r||''}</span><span>${esc(done?F.i[i]:F.i[i].replace(/\s*\(.*\)$/,''))}${done?`<span class="meta ${mine===i+1?'ok':'no'}"> · you said ${mine}</span>`:''}</span></button>`}).join('')}</div>
+  ${done?`<div class="ans" style="margin-top:16px"><span class="meta">${G.fok?'Nailed it':'Not quite'}</span><div class="big ${G.fok?'ok':'no'}">${G.fok?'+':'−'}${G.wager}</div></div><button class="btn" data-act="next">See results</button>`
+  :`<label class="l" for="wager">Wager</label><div class="wager"><span class="big" id="wv">${G.wager}</span><span class="meta">of 20</span></div>
+  <input type="range" id="wager" min="0" max="20" step="1" value="${G.wager}">
+  <div class="row" style="margin-top:14px"><button class="btn2" data-act="oclear">Clear</button><button class="btn" data-act="fsub" ${G.ord.length<4?'disabled':''}>Lock it in</button></div>`}</div>`;
+}
+function results(){
+  const miss=G.log.filter(x=>!x.ok),full=G.stages.length>1;
+  const txt=`Monday trivia prep: ${G.score}${full?'/'+MAX:''} pts.`+(miss.length?` Missed: ${miss.map(x=>x.cat).join(', ')}.`:'');
+  G.share=txt;
+  app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">Home</button><b>Final tally</b><span></span></div>
+  <div class="card pop"><div class="total"><span class="big">${G.score}</span><span class="meta">${full?`of ${MAX} possible`:'points'}</span></div>
+  ${full?`<p class="meta">Free first half: ${G.free[0]?'used':'unused'} · second half: ${G.free[1]?'used':'unused'}</p>`:''}
+  ${G.log.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">${miss.length?'Study these':'Perfect on questions'}</h2><ul class="list">${(miss.length?miss:G.log).map(lineItem).join('')}</ul>`:''}
+  <div class="row" style="margin-top:20px"><button class="btn" data-act="again">Play again</button><button class="btn2" data-act="copy">Copy my score</button></div></div>`;
+}
+
+function study(c){
+  let pool=c==='__weak'?WEAK.flatMap(k=>C[k].map(d=>[k,d])):C[c].map(d=>[c,d]);
+  S={name:c==='__weak'?'Weak-spot mix':c,c,deck:shuf(pool).slice(0,c==='__weak'?25:20).map(([k,d])=>({cat:k,q:d[0],a:d[1],n:d[2]||''})),i:0,shown:false,miss:[],right:0};
+  showS();
+}
+function showS(){
+  document.body.dataset.mode='study';
+  window.scrollTo(0,0);
+  const n=S.deck.length;
+  const head=`<div class="bar"><button class="ghost" data-act="home">Back</button><b><span class="mode-tag">Flashcards</span>${esc(S.name)}</b><div class="score"><b>${Math.min(S.i+1,n)}</b> / ${n}</div></div>
+  <div class="dots"><i class="on" style="flex:none;width:${100*S.i/n}%"></i><i></i></div>`;
+  if(S.i>=n){
+    app.innerHTML=head+`<div class="card icard pop"><div class="total"><span class="big">${S.right}/${n}</span><span class="meta">${Math.round(100*S.right/n)}% right</span></div>
+    ${S.miss.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">Missed</h2><ul class="list">${S.miss.map(x=>`<li><span class="mark no">✗</span><div>${esc(x.q)}<div class="meta">${esc(x.a)}</div></div><span></span></li>`).join('')}</ul>`:''}
+    <div class="row" style="margin-top:20px">${S.miss.length?'<button class="btn" data-act="retry">Retry the misses</button>':''}<button class="btn2" data-act="study" data-c="${esc(S.c)}">Deal 20 more</button><button class="btn2" data-act="home">Pick another category</button></div></div>`;
+    return;
+  }
+  const q=S.deck[S.i];
+  app.innerHTML=head+`<div class="card icard ${S.shown?'flip':'pop'}"><span class="tag">${esc(q.cat)}</span><p class="q">${esc(q.q)}</p>
+  ${S.shown?`<div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
+  <div class="row"><button class="okb" data-act="sg" data-ok="1">Knew it</button><button class="nob" data-act="sg" data-ok="0">Didn’t</button></div>`
+  :`<button class="btn" data-act="reveal" style="width:100%">Show answer</button>`}</div>`;
+}
+
+app.addEventListener('input',e=>{
+  if(e.target.id==='guess'&&G)G.guess=e.target.value;
+  if(e.target.id==='wager'&&G){G.wager=+e.target.value;$('#wv').textContent=G.wager}
+});
+app.addEventListener('change',e=>{if(e.target.id==='focus'){focus=e.target.checked;save()}if(e.target.id==='pubmix'){pubMix=e.target.checked;save()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='guess'&&G&&G.v){G.phase='reveal';show()}});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act,d=b.dataset;
+  if(a==='home')return home();
+  if(a==='launch')return launch();
+  if(a==='jump')return d.to==='game'?gamePage():studyPage();
+  if(a==='start')return newGame(FULL);
+  if(a==='ph')return newGame(['H']);
+  if(a==='pf')return newGame(['F']);
+  if(a==='again')return newGame(G.stages,G.nk);
+  if(a==='night')return newGame(FULL,+d.n);
+  if(a==='study')return study(d.c);
+  if(a==='reset'){stats={};save();toast('Stats cleared');return gamePage()}
+  if(a==='copy'){try{navigator.clipboard.writeText(G.share).then(()=>toast('Copied'),()=>toast(G.share))}catch(x){toast(G.share)}return}
+  if(a==='reveal'){S.shown=true;return showS()}
+  if(a==='sg'){const q=S.deck[S.i],ok=d.ok==='1';rec(q.cat,ok);ok?S.right++:S.miss.push(q);S.i++;S.shown=false;return showS()}
+  if(a==='retry'){S={...S,deck:shuf(S.miss),i:0,miss:[],right:0,shown:false};return showS()}
+  if(a==='val'){G.v=+d.v;return show()}
+  if(a==='free'){G.uf=!G.uf;if(G.uf&&!G.v){const s=st(),used=G.rl.map(x=>x.v),left=VALS[halfOf(s)].filter(v=>!used.includes(v));G.v=Math.max(...left)}return show()}
+  if(a==='lock'){G.phase='reveal';return show()}
+  if(a==='grade'){
+    const s=st(),h=halfOf(s),q=G.qs[s-1][G.qi],ok=d.ok==='1';
+    if(G.uf)G.free[h]=true;else rec(q.cat,ok);
+    G.rl.push({...q,v:G.v,ok,free:G.uf});if(ok)G.score+=G.v;
+    G.qi++;G.v=null;G.uf=false;G.guess='';G.phase=G.qi>=3?'recap':'ask';return show()}
+  if(a==='begin'){G.phase='ask';return show()}
+  if(a==='nextround'){G.log.push(...G.rl);G.rl=[];G.qi=0;G.phase='intro';G.si++;return show()}
+  if(a==='next'){G.si++;return show()}
+  if(a==='hs'){G.hs[+d.k]=+d.j;return show()}
+  if(a==='hfree'){G.hf=!G.hf;return show()}
+  if(a==='hsub'){
+    const H=G.half;let right=H.i.filter((it,k)=>G.hs[k]===it[1]).length;H.i.forEach((it,k)=>rec(H.cat,G.hs[k]===it[1]));
+    let note=`${right} of 4 right`;
+    if(G.hf){G.free[0]=true;if(right<4){right++;note+=', Free covers one miss'}}
+    G.hpts=right+(right===4?3:0);if(right===4)note+=' · +3 sweep bonus';
+    G.hnote=note;G.score+=G.hpts;G.hdone=true;return show()}
+  if(a==='ord'){const i=+d.i,p=G.ord.indexOf(i);if(p>-1)G.ord.splice(p,1);else if(G.ord.length<4)G.ord.push(i);return show()}
+  if(a==='oclear'){G.ord=[];return show()}
+  if(a==='fsub'){G.fok=G.ord.every((v,k)=>v===k);G.score+=G.fok?G.wager:-G.wager;G.fdone=true;return show()}
+});
+home();
+}
+</script>
+</body>
+</html>
