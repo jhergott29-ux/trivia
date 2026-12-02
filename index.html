@@ -45,7 +45,25 @@ body{transition:background-color .35s}
 .launch .jump{flex:1}
 .pg h2{margin:6px 0 6px;font-size:clamp(30px,6vw,40px)}.pg .sub{color:var(--onm);margin:0 0 18px;max-width:52ch}
 .pg.study .cats,#p-study .cats{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
-#p-study .cat{border-top:4px solid #e5484d;border-radius:10px}#p-study .cat.weak{box-shadow:inset 0 -4px 0 var(--acc)}#p-study .meter i{background:var(--acc)}
+#p-study .cat{border-top:4px solid #e5484d;border-radius:10px}#p-study .cat.weak{box-shadow:inset 0 -4px 0 var(--acc)}#p-study .meter i{background:var(--acc)} 
+.statbtn{min-height:40px;padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--on) 10%,transparent);color:var(--on)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--card2);color:var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.tile span{font-size:13px;font-weight:600;color:var(--mut)}.tile b{font:400 clamp(30px,8vw,44px)/1.1 Anton,sans-serif}.tile small{font-size:13px;color:var(--mut)}
+.tile.hi b{color:var(--acc)}
+.split{height:10px;border-radius:5px;background:var(--no);overflow:hidden;margin-top:12px}.split i{display:block;height:100%;background:var(--ok)}
+.card h3{margin:0 0 10px;font-size:18px}
+.srow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.srow b{font-weight:600;font-size:15px;line-height:1.25}.srow span{font-weight:700;text-align:right;white-space:nowrap}.srow small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.sbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.sbar i{display:block;height:100%;background:var(--acc)}
+.glist{list-style:none;margin:0;padding:0}.glist li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.glist li:first-child{border-top:0}
+.glist em{font-style:normal;font-size:12px;background:var(--acc);color:var(--accink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.clearbtn{width:100%;border:2px solid var(--no);color:var(--no);font-weight:700;background:transparent}
+.newbest{display:inline-block;background:var(--acc);color:var(--accink);font-weight:700;border-radius:999px;padding:4px 14px;margin:6px 0 0}
+@media(max-width:420px){.tile{padding:12px 10px}.tile small{font-size:12px}}
+.jump .pips{align-self:stretch}.jump .pips i.r{margin-left:auto}
+.bar .ghost{background:color-mix(in srgb,var(--on) 12%,transparent);color:var(--on);font-weight:700;border-radius:999px;padding:8px 16px;min-height:40px;flex:none}
+.bar .ghost:hover{background:color-mix(in srgb,var(--on) 20%,transparent)}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -531,9 +549,9 @@ const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-let stats={},focus=true,pubMix=true,seen={};
-try{stats=JSON.parse(localStorage.getItem('trv-stats')||'{}');seen=JSON.parse(localStorage.getItem('trv-seen')||'{}');focus=localStorage.getItem('trv-focus')!=='0';pubMix=localStorage.getItem('trv-pub')!=='0'}catch(e){}
-const save=()=>{try{localStorage.setItem('trv-stats',JSON.stringify(stats));localStorage.setItem('trv-seen',JSON.stringify(seen));localStorage.setItem('trv-focus',focus?'1':'0');localStorage.setItem('trv-pub',pubMix?'1':'0')}catch(e){}};
+let stats={},focus=true,pubMix=true,seen={},games=[];
+try{stats=JSON.parse(localStorage.getItem('trv-stats')||'{}');seen=JSON.parse(localStorage.getItem('trv-seen')||'{}');games=JSON.parse(localStorage.getItem('trv-games')||'[]');focus=localStorage.getItem('trv-focus')!=='0';pubMix=localStorage.getItem('trv-pub')!=='0'}catch(e){}
+const save=()=>{try{localStorage.setItem('trv-stats',JSON.stringify(stats));localStorage.setItem('trv-seen',JSON.stringify(seen));localStorage.setItem('trv-games',JSON.stringify(games));localStorage.setItem('trv-focus',focus?'1':'0');localStorage.setItem('trv-pub',pubMix?'1':'0')}catch(e){}};
 const rec=(cat,ok)=>{const s=stats[cat]||(stats[cat]={c:0,n:0});s.n++;if(ok)s.c++;save()};
 const pct=cat=>{const s=stats[cat];return s&&s.n?Math.round(100*s.c/s.n):null};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)};
@@ -544,6 +562,7 @@ function home(){
   G=S=null;
   if(page==='game')return gamePage();
   if(page==='study')return studyPage();
+  if(page==='stats')return statsPage(false);
   launch();
 }
 function launch(){
@@ -551,19 +570,19 @@ function launch(){
   const rank=c=>WEAK.includes(c)?0:PUB.includes(c)?1:2;const cats=Object.keys(C).sort((a,b)=>rank(a)-rank(b));
   const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
   document.body.dataset.mode='home';
-  app.innerHTML=`<div class="launch"><div><h1>Monday Night Prep</h1>
+  app.innerHTML=`<div class="launch"><div><div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="statbtn" data-act="stats">Your Stats</button></div><h1>Monday Night Prep</h1>
   <p class="lede">Two ways to get ready for Pub 819.</p></div>
   <div class="jump">
-    <button class="panel game" style="margin:0" data-act="jump" data-to="game"><span class="pips"><i>2</i><i>4</i><i>6</i></span><b>Play a full game</b><span>Rounds, point chips, Frees, halftime and a final wager.</span></button>
-    <button class="panel study" style="margin:0" data-act="jump" data-to="study"><span class="pips"><i>Q</i><i>A</i></span><b>Just flashcards</b><span>No points or rounds. Flip, learn, repeat.</span></button>
+    <button class="panel game" style="margin:0" data-act="jump" data-to="game"><span class="pips"><i>2</i><i>4</i><i>6</i><i class="r">5</i><i>7</i><i>9</i></span><b>Play a Full Game</b><span>Rounds, point chips, Frees, halftime and a final wager.</span></button>
+    <button class="panel study" style="margin:0" data-act="jump" data-to="study"><span class="pips"><i>Q</i><i>A</i></span><b>Just Flashcards</b><span>No points or rounds. Flip, learn, repeat.</span></button>
   </div><p class="meta" style="color:var(--onm);margin:0">Your accuracy stays on this phone.</p></div>`;
 }
 const backBar=t=>`<div class="bar"><button class="ghost" data-act="launch">‹ Back</button><b style="margin-left:auto">${t}</b></div>`;
 function gamePage(){
   page='game';document.body.dataset.mode='game';window.scrollTo(0,0);
   const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
-  app.innerHTML=backBar('<span class="mode-tag">Game night</span>')+`<section class="pg pop" id="p-game">
-    <h2>Play a full game</h2>
+  app.innerHTML=backBar('<span class="mode-tag">Game Night</span>')+`<section class="pg pop" id="p-game">
+    <h2>Play a Full Game</h2>
     <p class="sub">Scored like Monday: assign 2·4·6 then 5·7·9, use your Frees, sweep the halftime, wager on the final.</p>
     <div class="sheet pop">
       ${cell('R1','2·4·6')}${cell('R2','2·4·6')}${cell('R3','2·4·6')}${cell('Half','4 + 3','hl')}
@@ -571,35 +590,63 @@ function gamePage(){
       <div class="foot">
         <label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on our weak spots</label>
         <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>
-        <button class="btn" data-act="start">Start a full game</button>
+        <button class="btn" data-act="start">Start a Full Game</button>
       </div>
     </div>
     <div class="pair">
-      <button class="btn2" data-act="ph"><b>Halftime</b><span>Practice one</span></button>
-      <button class="btn2" data-act="pf"><b>Final</b><span>Practice one</span></button>
+      <button class="btn2" data-act="ph"><b>Halftime</b><span>Practice One</span></button>
+      <button class="btn2" data-act="pf"><b>Final</b><span>Practice One</span></button>
     </div>
-    <h2 style="font-size:26px;margin-top:26px">Replay a Pub 819 night</h2>
-    ${NIGHTS.map((n,k)=>`<div class="sheet night"><div class="nh"><b>${esc(n.d)}</b><button class="btn" data-act="night" data-n="${k}">Replay this mix</button></div>
+    <h2 style="font-size:26px;margin-top:26px">Replay a Pub 819 Night</h2>
+    ${NIGHTS.map((n,k)=>`<div class="sheet night"><div class="nh"><b>${esc(n.d)}</b><button class="btn" data-act="night" data-n="${k}">Replay This Mix</button></div>
       <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
       <p class="meta" style="margin:0">Halftime: ${esc(n.half)} · Final: ${esc(n.fin)}</p></div>`).join('')}
   </section>
-  <details><summary>How the scoring works here</summary><ul>
+  <details><summary>How the Scoring Works Here</summary><ul>
     <li><b>Rounds 1–3:</b> three questions each. Assign 2, 4 and 6 — each value once per round.</li>
     <li><b>Rounds 4–6:</b> same deal with 5, 7 and 9.</li>
     <li><b>Free:</b> one per half. Play it on a question and it counts as correct. The first-half Free can cover one miss on the halftime; there is no Free on the final.</li>
     <li><b>Halftime:</b> four items, three choices. 1 point each, plus 3 bonus if all four are right (7 max).</li>
     <li><b>Final:</b> put four things in order and wager 0–20. All in order wins the wager; anything off loses it.</li>
     <li>You grade yourselves — type a guess, reveal, and be honest. Max score is ${MAX}.</li>
-  </ul><p><button class="ghost" data-act="reset">Reset my stats</button></p></details>`;
+  </ul></details>`;
+}
+function statsPage(confirmClear){
+  page='stats';document.body.dataset.mode='home';
+  const rows=catRows(),tot=rows.reduce((a,r)=>({c:a.c+r.c,n:a.n+r.n}),{c:0,n:0});
+  const pctAll=tot.n?Math.round(100*tot.c/tot.n):null,weak=myWeak(),strong=rows.filter(r=>r.n>=3&&!weak.some(w=>w.k===r.k)).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3);
+  const best=games.length?Math.max(...games.map(g=>g.s)):null,avg=games.length?Math.round(games.reduce((a,g)=>a+g.s,0)/games.length):null;
+  const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const srow=r=>`<div class="srow"><b>${esc(r.k)}</b><div class="sbar"><i style="width:${r.p}%"></i></div><span>${r.p}%<small>${r.c}/${r.n}</small></span></div>`;
+  app.innerHTML=`<div class="bar"><button class="ghost" data-act="launch">‹ Back</button><b style="margin-left:auto">Your Stats</b></div>
+  <h2 style="margin:4px 0 4px;font-size:clamp(30px,7vw,40px)">How You’re Doing</h2>
+  <p class="meta" style="color:var(--onm);margin:0 0 16px">Saved on this phone only.</p>
+  <div class="tiles pop">
+    <div class="tile"><span>Right Overall</span><b>${pctAll===null?'—':pctAll+'%'}</b><small>${tot.n?`${tot.c} right · ${tot.n-tot.c} wrong`:'No answers yet'}</small></div>
+    <div class="tile hi"><span>High Score</span><b>${best===null?'—':best}</b><small>${best===null?'Finish a full game':`of ${MAX} · ${games.length} game${games.length>1?'s':''}`}</small></div>
+    <div class="tile"><span>Average Game</span><b>${avg===null?'—':avg}</b><small>${games.length?`last: ${games[games.length-1].s}`:'—'}</small></div>
+  </div>
+  ${tot.n?`<div class="split"><i style="width:${pctAll}%"></i></div>`:''}
+  <div class="card" style="margin-top:18px">
+    <h3>Your Weak Spots</h3>
+    ${weak.length?weak.map(srow).join('')+`<button class="btn" data-act="study" data-c="__mine" style="width:100%;margin-top:14px">Drill My Weak Spots</button>`
+      :'<p class="meta">Answer at least 3 questions in a category and it’ll show up here.</p>'}
+  </div>
+  ${strong.length?`<div class="card" style="margin-top:14px"><h3>Your Best Categories</h3>${strong.map(srow).join('')}</div>`:''}
+  ${games.length?`<div class="card" style="margin-top:14px"><h3>Recent Games</h3><ul class="glist">${games.slice(-6).reverse().map(g=>`<li><span>${day(g.t)}</span><b>${g.s}${g.s===best?' <em>best</em>':''}</b></li>`).join('')}</ul></div>`:''}
+  ${rows.length?`<details class="card" style="margin-top:14px;padding:4px 18px"><summary style="color:var(--ink)">Every Category (${rows.length})</summary>${rows.sort((a,b)=>a.k.localeCompare(b.k)).map(srow).join('')}</details>`:''}
+  <div style="margin-top:24px">${confirmClear
+    ?`<div class="card"><p style="margin:0 0 12px;font-weight:600">Erase your accuracy, high score and seen-question history on this phone?</p><div class="row"><button class="nob" data-act="clearyes">Yes, Clear It</button><button class="btn2" data-act="stats" style="flex:1">Cancel</button></div></div>`
+    :`<button class="clearbtn" data-act="clearask">Clear My History</button>`}</div>`;
 }
 function studyPage(){
   page='study';document.body.dataset.mode='study';window.scrollTo(0,0);
   const rank=c=>WEAK.includes(c)?0:PUB.includes(c)?1:2;const cats=Object.keys(C).sort((a,b)=>rank(a)-rank(b));
   app.innerHTML=backBar('<span class="mode-tag">Flashcards</span>')+`<section class="pg pop" id="p-study">
-    <div class="ph"><div><h2>Just brush up</h2>
+    <div class="ph"><div><h2>Just Brush Up</h2>
     <p class="sub">Pick a category, flip a card, mark whether you knew it. 20 cards a deck.</p></div>
     <div class="stack" aria-hidden="true"><i></i><i></i><i>Q?</i></div></div>
-    <button class="btn" data-act="study" data-c="__weak" style="display:block;width:100%;text-align:center;margin-bottom:16px">Weak-spot mix</button>
+    <button class="btn" data-act="study" data-c="__weak" style="display:block;width:100%;text-align:center;margin-bottom:16px">Weak-Spot Mix</button>
     <div class="cats">${cats.map(c=>{const p=pct(c),w=WEAK.includes(c);return `<button class="cat ${w?'weak':''}" data-act="study" data-c="${esc(c)}">
       <b>${esc(c)}</b><small>${C[c].length} cards${w?' · our weak spot':PUB.includes(c)?' · Pub 819':''}${p!==null?` · ${p}% right`:''}</small>
       <div class="meter"><i style="width:${p||0}%"></i></div></button>`}).join('')}</div>
@@ -627,7 +674,7 @@ function newGame(stages,nk){
 const st=()=>G.stages[G.si];
 const halfOf=s=>(s==='H'||s<=3)?0:1;
 function top(){
-  const s=st(),lab=s==='H'?'Halftime':s==='F'?'Final question':`Round ${s} · ${s<=3?'first':'second'} half`;
+  const s=st(),lab=s==='H'?'Halftime':s==='F'?'Final Question':`Round ${s} · ${s<=3?'First':'Second'} Half`;
   return `<div class="bar"><button class="ghost" data-act="home">Quit</button><b><span class="mode-tag">Game</span>${lab}</b><div class="score"><b>${G.score}</b> pts</div></div>
   ${G.stages.length>1?`<div class="dots">${G.stages.map((_,i)=>`<i class="${i<G.si?'done':i===G.si?'on':''}"></i>`).join('')}</div>`:''}`;
 }
@@ -641,11 +688,11 @@ function show(){
   if(G.phase==='recap')return recap(s);
   const h=halfOf(s),R=G.qs[s-1],q=R[G.qi],used=G.rl.map(x=>x.v),left=VALS[h].filter(v=>!used.includes(v));
   if(G.phase==='intro'){
-    app.innerHTML=top()+`<div class="card pop"><span class="tag">Tonight’s categories</span>
-    <p class="q" style="margin-bottom:10px">Round ${s}: plan your ${VALS[h].join(', ')}</p>
+    app.innerHTML=top()+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
+    <p class="q" style="margin-bottom:10px">Round ${s}: Plan Your ${VALS[h].join(', ')}</p>
     <ul class="list" style="margin-bottom:18px">${R.map((x,k)=>{const p=pct(x.cat);return `<li><span class="mark">${k+1}</span><div><b>${esc(x.cat)}</b>${WEAK.includes(x.cat)?' <span class="meta">· weak spot</span>':''}</div><span class="meta">${p!==null?p+'% right':''}</span></li>`}).join('')}</ul>
     <p class="meta" style="margin:0 0 16px">Free this half: ${G.free[h]?'used':'still available'}</p>
-    <button class="btn" data-act="begin">Start round ${s}</button></div>`;
+    <button class="btn" data-act="begin">Start Round ${s}</button></div>`;
     return;
   }
   const later=R.slice(G.qi+1).map(x=>x.cat);
@@ -657,23 +704,23 @@ function show(){
     <label class="l" for="guess">Your answer</label><input type="text" id="guess" autocomplete="off" value="${esc(G.guess)}" placeholder="Write it like you would on the sheet">
     <label class="l">Assign points</label>
     <div class="row"><div class="chips">${VALS[h].map(v=>`<button class="chip ${G.v===v?'on':''}" data-act="val" data-v="${v}" ${used.includes(v)?'disabled':''}>${v}</button>`).join('')}</div>
-    ${freeOK?`<button class="freebtn ${G.uf?'on':''}" data-act="free">${G.uf?'Free played':'Play our Free'}</button>`:`<span class="meta">Free used this half</span>`}</div>
+    ${freeOK?`<button class="freebtn ${G.uf?'on':''}" data-act="free">${G.uf?'Free Played':'Play Our Free'}</button>`:`<span class="meta">Free used this half</span>`}</div>
     ${later.length?`<p class="meta" style="margin:14px 0 0">Still to come: <b>${later.map(esc).join(', ')}</b> · values left after this: ${left.filter(v=>v!==G.v).join(', ')||'—'}</p>`:''}
-    <div style="margin-top:20px"><button class="btn" data-act="lock" ${G.v?'':'disabled'}>${G.v?(G.uf?`Lock it in — Free for ${G.v}`:`Lock it in for ${G.v}`):'Pick a point value first'}</button></div></div>`;
+    <div style="margin-top:20px"><button class="btn" data-act="lock" ${G.v?'':'disabled'}>${G.v?(G.uf?`Lock It In — Free for ${G.v}`:`Lock It In for ${G.v}`):'Pick a Point Value First'}</button></div></div>`;
   }else{
     app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· for ${G.v} pts${G.uf?' · Free':''}</span>
     <p class="q">${esc(q.q)}</p>
     ${G.guess?`<p class="meta" style="margin:-6px 0 10px">You wrote: <b>${esc(G.guess)}</b></p>`:''}
     <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
     ${G.uf?`<p class="ok"><b>Free played — +${G.v} no matter what.</b></p><button class="btn" data-act="grade" data-ok="1">Next</button>`
-    :`<div class="row"><button class="okb" data-act="grade" data-ok="1">We got it +${G.v}</button><button class="nob" data-act="grade" data-ok="0">We missed it</button></div>`}</div>`;
+    :`<div class="row"><button class="okb" data-act="grade" data-ok="1">We Got It +${G.v}</button><button class="nob" data-act="grade" data-ok="0">We Missed It</button></div>`}</div>`;
   }
 }
 function recap(s){
   const pts=G.rl.reduce((t,x)=>t+(x.ok?x.v:0),0);
-  app.innerHTML=top()+`<div class="card pop"><span class="tag">Round ${s} done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
+  app.innerHTML=top()+`<div class="card pop"><span class="tag">Round ${s} Done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
   <ul class="list" style="margin:14px 0 20px">${G.rl.map(lineItem).join('')}</ul>
-  <button class="btn" data-act="nextround">${s===3?'On to halftime':s===6?'On to the final':'Next round'}</button></div>`;
+  <button class="btn" data-act="nextround">${s===3?'On to Halftime':s===6?'On to the Final':'Next Round'}</button></div>`;
 }
 const lineItem=x=>`<li><span class="mark ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}<div class="meta">${esc(x.a)}${x.free?' · Free':''}</div></div><span class="pts ${x.ok?'ok':'no'}">${x.ok?'+'+x.v:'0'}</span></li>`;
 
@@ -684,37 +731,42 @@ function halftime(){
     return `<button class="${c}" data-act="hs" data-k="${k}" data-j="${j}" ${done?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
     ${done?`<div class="meta ${G.hs[k]===it[1]?'ok':'no'}" style="margin-top:6px">${G.hs[k]===it[1]?'Right':'Answer: '+esc(H.o[it[1]])}</div>`:''}</div>`).join('');
   let foot;
-  if(!done)foot=`<div class="row" style="margin-top:16px">${freeOK?`<button class="freebtn ${G.hf?'on':''}" data-act="hfree">${G.hf?'Free played (covers one miss)':'Play our Free'}</button>`:'<span class="meta">First-half Free already used</span>'}
-    <button class="btn" data-act="hsub" ${G.hs.filter(x=>x===null).length>(G.hf?1:0)?'disabled':''}>Turn it in</button></div>`;
-  else foot=`<div class="ans" style="margin-top:16px"><span class="meta">Halftime</span><div class="big">+${G.hpts}</div><div class="meta">${G.hnote}</div></div><button class="btn" data-act="next">${G.stages.length>1?'Start the second half':'See results'}</button>`;
+  if(!done)foot=`<div class="row" style="margin-top:16px">${freeOK?`<button class="freebtn ${G.hf?'on':''}" data-act="hfree">${G.hf?'Free Played (Covers One Miss)':'Play Our Free'}</button>`:'<span class="meta">First-half Free already used</span>'}
+    <button class="btn" data-act="hsub" ${G.hs.filter(x=>x===null).length>(G.hf?1:0)?'disabled':''}>Turn It In</button></div>`;
+  else foot=`<div class="ans" style="margin-top:16px"><span class="meta">Halftime</span><div class="big">+${G.hpts}</div><div class="meta">${G.hnote}</div></div><button class="btn" data-act="next">${G.stages.length>1?'Start the Second Half':'See Results'}</button>`;
   app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p><p class="meta" style="margin:0 0 8px">Each choice can be used more than once — or not at all.</p>${body}${foot}</div>`;
 }
 function finale(){
   const F=G.fin,done=G.fdone;
   const items=done?[0,1,2,3]:G.fo;
-  app.innerHTML=top()+`<div class="card pop"><span class="tag">Final question</span><p class="q">${esc(F.t)}</p>
+  app.innerHTML=top()+`<div class="card pop"><span class="tag">Final Question</span><p class="q">${esc(F.t)}</p>
   ${done?'<p class="meta">Correct order:</p>':'<p class="meta">Tap them in order, 1 to 4. Tap again to undo.</p>'}
   <div class="rank">${items.map(i=>{const r=done?i+1:G.ord.indexOf(i)+1;const mine=G.ord.indexOf(i)+1;
     return `<button class="${r?'on':''}" data-act="ord" data-i="${i}" ${done?'disabled':''}><span class="n">${r||''}</span><span>${esc(done?F.i[i]:F.i[i].replace(/\s*\(.*\)$/,''))}${done?`<span class="meta ${mine===i+1?'ok':'no'}"> · you said ${mine}</span>`:''}</span></button>`}).join('')}</div>
-  ${done?`<div class="ans" style="margin-top:16px"><span class="meta">${G.fok?'Nailed it':'Not quite'}</span><div class="big ${G.fok?'ok':'no'}">${G.fok?'+':'−'}${G.wager}</div></div><button class="btn" data-act="next">See results</button>`
+  ${done?`<div class="ans" style="margin-top:16px"><span class="meta">${G.fok?'Nailed it':'Not quite'}</span><div class="big ${G.fok?'ok':'no'}">${G.fok?'+':'−'}${G.wager}</div></div><button class="btn" data-act="next">See Results</button>`
   :`<label class="l" for="wager">Wager</label><div class="wager"><span class="big" id="wv">${G.wager}</span><span class="meta">of 20</span></div>
   <input type="range" id="wager" min="0" max="20" step="1" value="${G.wager}">
-  <div class="row" style="margin-top:14px"><button class="btn2" data-act="oclear">Clear</button><button class="btn" data-act="fsub" ${G.ord.length<4?'disabled':''}>Lock it in</button></div>`}</div>`;
+  <div class="row" style="margin-top:14px"><button class="btn2" data-act="oclear">Clear</button><button class="btn" data-act="fsub" ${G.ord.length<4?'disabled':''}>Lock It In</button></div>`}</div>`;
 }
 function results(){
   const miss=G.log.filter(x=>!x.ok),full=G.stages.length>1;
   const txt=`Monday trivia prep: ${G.score}${full?'/'+MAX:''} pts.`+(miss.length?` Missed: ${miss.map(x=>x.cat).join(', ')}.`:'');
   G.share=txt;
-  app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">Home</button><b>Final tally</b><span></span></div>
+  if(full&&!G.saved){G.saved=true;const prev=games.length?Math.max(...games.map(g=>g.s)):null;games.push({s:G.score,t:Date.now()});games=games.slice(-100);save();G.newBest=prev===null||G.score>prev}
+  app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">Home</button><b>Final Tally</b><span></span></div>
   <div class="card pop"><div class="total"><span class="big">${G.score}</span><span class="meta">${full?`of ${MAX} possible`:'points'}</span></div>
+  ${full&&G.newBest?'<p class="newbest">New High Score!</p>':''}
   ${full?`<p class="meta">Free first half: ${G.free[0]?'used':'unused'} · second half: ${G.free[1]?'used':'unused'}</p>`:''}
-  ${G.log.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">${miss.length?'Study these':'Perfect on questions'}</h2><ul class="list">${(miss.length?miss:G.log).map(lineItem).join('')}</ul>`:''}
-  <div class="row" style="margin-top:20px"><button class="btn" data-act="again">Play again</button><button class="btn2" data-act="copy">Copy my score</button></div></div>`;
+  ${G.log.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">${miss.length?'Study These':'Perfect on Questions'}</h2><ul class="list">${(miss.length?miss:G.log).map(lineItem).join('')}</ul>`:''}
+  <div class="row" style="margin-top:20px"><button class="btn" data-act="again">Play Again</button><button class="btn2" data-act="copy">Copy My Score</button></div></div>`;
 }
 
+function catRows(){return Object.keys(stats).filter(k=>stats[k].n&&C[k]).map(k=>({k,c:stats[k].c,n:stats[k].n,p:Math.round(100*stats[k].c/stats[k].n)}))}
+function myWeak(){return catRows().filter(r=>r.n>=3).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,5)}
 function study(c){
-  let pool=c==='__weak'?WEAK.flatMap(k=>C[k].map(d=>[k,d])):C[c].map(d=>[c,d]);
-  S={name:c==='__weak'?'Weak-spot mix':c,c,deck:shuf(pool).slice(0,c==='__weak'?25:20).map(([k,d])=>({cat:k,q:d[0],a:d[1],n:d[2]||''})),i:0,shown:false,miss:[],right:0};
+  const mine=myWeak().map(r=>r.k);
+  let pool=c==='__weak'?WEAK.flatMap(k=>C[k].map(d=>[k,d])):c==='__mine'?(mine.length?mine:WEAK).flatMap(k=>C[k].map(d=>[k,d])):C[c].map(d=>[c,d]);
+  S={name:c==='__weak'?'Weak-Spot Mix':c==='__mine'?'My Weak Spots':c,c,deck:shuf(pool).slice(0,c.startsWith('__')?25:20).map(([k,d])=>({cat:k,q:d[0],a:d[1],n:d[2]||''})),i:0,shown:false,miss:[],right:0};
   showS();
 }
 function showS(){
@@ -726,14 +778,14 @@ function showS(){
   if(S.i>=n){
     app.innerHTML=head+`<div class="card icard pop"><div class="total"><span class="big">${S.right}/${n}</span><span class="meta">${Math.round(100*S.right/n)}% right</span></div>
     ${S.miss.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">Missed</h2><ul class="list">${S.miss.map(x=>`<li><span class="mark no">✗</span><div>${esc(x.q)}<div class="meta">${esc(x.a)}</div></div><span></span></li>`).join('')}</ul>`:''}
-    <div class="row" style="margin-top:20px">${S.miss.length?'<button class="btn" data-act="retry">Retry the misses</button>':''}<button class="btn2" data-act="study" data-c="${esc(S.c)}">Deal 20 more</button><button class="btn2" data-act="home">Pick another category</button></div></div>`;
+    <div class="row" style="margin-top:20px">${S.miss.length?'<button class="btn" data-act="retry">Retry the Misses</button>':''}<button class="btn2" data-act="study" data-c="${esc(S.c)}">Deal 20 More</button><button class="btn2" data-act="home">Pick Another Category</button></div></div>`;
     return;
   }
   const q=S.deck[S.i];
   app.innerHTML=head+`<div class="card icard ${S.shown?'flip':'pop'}"><span class="tag">${esc(q.cat)}</span><p class="q">${esc(q.q)}</p>
   ${S.shown?`<div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
-  <div class="row"><button class="okb" data-act="sg" data-ok="1">Knew it</button><button class="nob" data-act="sg" data-ok="0">Didn’t</button></div>`
-  :`<button class="btn" data-act="reveal" style="width:100%">Show answer</button>`}</div>`;
+  <div class="row"><button class="okb" data-act="sg" data-ok="1">Knew It</button><button class="nob" data-act="sg" data-ok="0">Didn’t</button></div>`
+  :`<button class="btn" data-act="reveal" style="width:100%">Show Answer</button>`}</div>`;
 }
 
 app.addEventListener('input',e=>{
@@ -747,6 +799,9 @@ app.addEventListener('click',e=>{
   const a=b.dataset.act,d=b.dataset;
   if(a==='home')return home();
   if(a==='launch')return launch();
+  if(a==='stats'){window.scrollTo(0,0);return statsPage(false)}
+  if(a==='clearask')return statsPage(true);
+  if(a==='clearyes'){stats={};seen={};games=[];save();toast('History cleared');return statsPage(false)}
   if(a==='jump')return d.to==='game'?gamePage():studyPage();
   if(a==='start')return newGame(FULL);
   if(a==='ph')return newGame(['H']);
