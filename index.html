@@ -628,7 +628,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 3';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 4';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -915,13 +915,18 @@ function showS(){
 let hidAt=0;
 function soloAsking(){if(!G||!strict||G.si>=G.stages.length)return false;const s=G.stages[G.si];
   if(s==='H')return !G.hdone;if(s==='F')return !G.fdone;return G.phase==='ask'}
-function teamAsking(){if(!T||!T.room||!T.room.strict||T.room.status!=='playing')return false;const TS=tState(T.room);return TS.phase==='ask'&&!T.room.lock}
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hidAt=Date.now();return}
-  const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away<LEAVE_GRACE)return;
-  if(soloAsking()&&!(G.uf&&typeof G.stages[G.si]==='number')){G.left=true;show()}
-  if(teamAsking()&&Net)Net.update(tRoot()+'/left',{[T.me]:true});
-});
+function teamAsking(){if(!T||!T.room||T.room.strict===false||T.room.status!=='playing')return false;const TS=tState(T.room);return TS.phase==='ask'&&!T.room.lock}
+function markLeft(){
+  if(soloAsking()&&!G.left&&!(G.uf&&typeof G.stages[G.si]==='number')){G.left=true;show()}
+  if(teamAsking()&&Net&&!(T.room.left||{})[T.me]){const mine=(T.room.ans||{})[T.me];if(!(T.room.mode==='versus'&&mine&&mine.lk))Net.update(tRoot()+'/left',{[T.me]:true})}
+}
+const goneAt=()=>{if(!hidAt)hidAt=Date.now()};
+const backAt=()=>{const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away>=LEAVE_GRACE)markLeft()};
+document.addEventListener('visibilitychange',()=>{document.hidden?goneAt():backAt()});
+addEventListener('pagehide',goneAt);addEventListener('pageshow',backAt);
+addEventListener('blur',goneAt);addEventListener('focus',backAt);
+/* backup: iPhones freeze a backgrounded app, so a big jump between ticks means we were away */
+{let beat=Date.now();setInterval(()=>{const now=Date.now();if(now-beat>LEAVE_GRACE+1000)markLeft();beat=now},1000)}
 const LEAVE_GRACE=3000;
 /* ================= Team play ================= */
 const FB_CONFIG={apiKey:"AIzaSyCyi3rwLW-gvv1_f0aIjdL9Hjxj65fZ1wE",authDomain:"pub819-trivia.firebaseapp.com",databaseURL:"https://pub819-trivia-default-rtdb.firebaseio.com",projectId:"pub819-trivia",storageBucket:"pub819-trivia.firebasestorage.app",messagingSenderId:"517888747892",appId:"1:517888747892:web:9aa00de052d9faa9636421"};
@@ -1016,7 +1021,7 @@ async function teamSubmit(form){
     await netInit();const me=myId();let code;
     if(kind==='create'){
       const L='ABCDEFGHJKLMNPQRSTUVWXYZ';for(let i=0;i<20;i++){code=Array.from({length:4},()=>L[Math.random()*L.length|0]).join('');if(!(await Net.get('rooms/'+code)))break}
-      await Net.set('rooms/'+code,{host:me,created:Net.now(),status:'lobby',players:{[me]:{name,t:Net.now()}},st:{phase:'lobby'},mode:form.dataset.mode==='versus'?'versus':'together'});
+      await Net.set('rooms/'+code,{host:me,created:Net.now(),status:'lobby',players:{[me]:{name,t:Net.now()}},st:{phase:'lobby'},strict,mode:form.dataset.mode==='versus'?'versus':'together'});
     }else{
       code=(form.querySelector('#tcode').value||'').trim().toUpperCase();
       if(!/^[A-Z]{4}$/.test(code)){err.textContent='Lobby codes are 4 letters.';btn.disabled=false;return}
@@ -1071,6 +1076,7 @@ function tLobby(R,host){
     <button class="btn2" data-tact="invite" data-link="${esc(link)}" style="width:100%">Copy Invite Link</button></div>
   <div class="card" style="margin-top:14px"><h3>Team (${ps.filter(p=>p.on).length} here)</h3>
     <ul class="tplayers">${ps.map(p=>`<li><i class="dot ${p.on?'on':''}"></i><b>${esc(p.name)}</b>${p.id===h?'<em>Host</em>':''}${p.id===T.me?'<small>you</small>':''}</li>`).join('')}</ul></div>
+  <div class="card" style="margin-top:14px"><label class="tog" style="color:var(--ink)"><input type="checkbox" id="tstrict" ${R.strict!==false?'checked':''} ${host?'':'disabled'}> No Googling: leaving the app marks that answer wrong</label>${host?'':'<p class="meta" style="margin:4px 0 0">The host sets this.</p>'}</div>
   <div style="margin-top:16px">${host?`<button class="btn" data-tact="start" style="width:100%">Start Game</button>
     <p class="meta" style="color:var(--onm);margin:10px 0 0">${R.mode==='versus'?'Everyone answers on their own phone: 3 minutes per question, then you mark answers and the standings update.':'Everyone answers together: 3 minutes per question, and it locks once you all agree. If time runs out, the most popular pick wins and you break ties.'}</p>`
     :`<div class="card"><p style="margin:0;font-weight:600">Waiting for ${esc(tName(R,h))} to start the game…</p></div>`}</div>`;
@@ -1191,7 +1197,7 @@ async function teamAct(a,d,el){
   if(a==='invite'){const l=d.link;try{await navigator.clipboard.writeText(l);toast('Invite link copied')}catch(e){toast(l)}return}
   if(!R)return;const TS=tState(R),s=FULL[TS.si],V=(R.votes||{})[me]||{};
   if(a==='start'){const qs=genQs(null),half=pick(HALF),fin=pick(FINAL);
-    return Net.update(root,{strict,...vClear,ps:null,left:null,status:'playing',game:{qs,half,fin,fo:shuf([0,1,2,3])},st:{si:0,qi:0,phase:'intro',score:0,free:[false,false]},...clearQ})}
+    return Net.update(root,{strict:R.strict!==false,...vClear,ps:null,left:null,status:'playing',game:{qs,half,fin,fo:shuf([0,1,2,3])},st:{si:0,qi:0,phase:'intro',score:0,free:[false,false]},...clearQ})}
   if(a==='beginround')return Net.update(root,{'st/phase':'ask','st/deadline':Net.now()+TEAM_SECS*1000,...clearQ,...vClear});
   if(a[0]==='v'&&a!=='vs'&&a!=='vv'&&a!=='vf'&&a!=='vh'&&a!=='vo')return vAct(a,d);
   if(a==='vs')return Net.update(root+'/votes/'+me,{s:d.id});
@@ -1350,7 +1356,7 @@ app.addEventListener('submit',e=>{if(e.target.id==='tform'){e.preventDefault();t
 app.addEventListener('input',e=>{if(!T)return;if(e.target.id==='tsugg')T.draft=e.target.value;
   if(e.target.id==='vans'){T.vdraft=e.target.value;clearTimeout(T.vt);const v=e.target.value;T.vt=setTimeout(()=>{if(T&&Net)Net.update(tRoot()+'/ans/'+T.me,{t:v.trim().slice(0,80)})},400)}
   if(e.target.id==='twager'){T.drag=true;const v=document.getElementById('twv');if(v)v.textContent=e.target.value}});
-app.addEventListener('change',e=>{if(T&&e.target.id==='twager'){T.drag=false;Net.update(tRoot()+(T.room&&T.room.mode==='versus'?'/ans/':'/votes/')+T.me,{w:+e.target.value})}});
+app.addEventListener('change',e=>{if(T&&e.target.id==='tstrict'&&Net){Net.update(tRoot(),{strict:e.target.checked});return}if(T&&e.target.id==='twager'){T.drag=false;Net.update(tRoot()+(T.room&&T.room.mode==='versus'?'/ans/':'/votes/')+T.me,{w:+e.target.value})}});
 
 app.addEventListener('input',e=>{
   if(e.target.id==='guess'&&G)G.guess=e.target.value;
