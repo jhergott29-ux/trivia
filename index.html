@@ -126,7 +126,7 @@ body.hastabs .tabs{display:grid}
 .pcard.together{background:linear-gradient(140deg,#ff6a3d,#d63a2a)}.pcard.together .btn{background:#fff;color:#c2331f}
 .pcard.against{background:linear-gradient(140deg,#ffb627,#e08600);color:#2a1300}.pcard.against .btn{background:#2a1300;color:#ffcc5c}
 .pcicon svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.pcicon .vs{stroke-width:3.2}
-.joincard{margin-top:14px;border-radius:20px;padding:18px;background:color-mix(in srgb,var(--on) 8%,transparent);border:2px dashed color-mix(in srgb,var(--on) 25%,transparent);display:flex;flex-direction:column;gap:4px}
+.joincard{margin-top:0;border-radius:20px;padding:18px;background:color-mix(in srgb,var(--on) 8%,transparent);border:2px dashed color-mix(in srgb,var(--on) 25%,transparent);display:flex;flex-direction:column;gap:4px}
 .joincard b{font:400 24px/1.1 Anton,sans-serif}.joincard>span{color:var(--onm);font-size:14px}
 .joincard .joinrow{margin-top:8px}.joincard .joinrow input{font-size:22px;text-align:center}
 .board{list-style:none;margin:0;padding:0}.board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
@@ -640,7 +640,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 6';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 7';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -693,10 +693,8 @@ function partyPage(){
   page='party';document.body.dataset.mode='party';window.scrollTo(0,0);setTabs('party');
   const rj=lsGet('trv-room');
   app.innerHTML=pageHead('Party','Play with a crew.')+`<section class="pop">
-  <div class="links">
-    <a href="https://www.getaclutrivia.com/" target="_blank" rel="noopener"><i class="ic q" aria-hidden="true">?</i><div><b>QOTD</b><span>Worth 3 pts</span></div></a>
-    <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>What’s on tap</span></div></a>
-  </div>
+  <form class="joincard" id="tjoinrow"><b>Got a Code?</b><span>Join a lobby a friend started — either kind.</span>
+    <div class="joinrow"><input type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" aria-label="Lobby code"><button class="btn" type="submit">Join</button></div></form>
   ${rj?`<button class="btn rejoin" data-act="rejoin" data-code="${esc(rj)}" style="width:100%;margin-top:14px">Rejoin Game ${esc(rj)}</button>`:''}
   <div class="pcards">
     <div class="pcard together"><div class="pcicon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="17" cy="16" r="6"/><circle cx="31" cy="16" r="6"/><path d="M6 38c0-6.5 5-10.5 11-10.5S28 31.5 28 38"/><path d="M20 38c0-6.5 5-10.5 11-10.5S42 31.5 42 38"/></svg></div>
@@ -706,8 +704,10 @@ function partyPage(){
       <h2>Play Against</h2><p>Same questions, your own answers and points. Live standings after every question.</p>
       <button class="btn" data-act="lobby" data-m="versus">Start a Versus Lobby</button></div>
   </div>
-  <form class="joincard" id="tjoinrow"><b>Got a Code?</b><span>Join a lobby a friend started — either kind.</span>
-    <div class="joinrow"><input type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" aria-label="Lobby code"><button class="btn" type="submit">Join</button></div></form>
+  <div class="links" style="margin-top:16px">
+    <a href="https://www.getaclutrivia.com/" target="_blank" rel="noopener"><i class="ic q" aria-hidden="true">?</i><div><b>QOTD</b><span>Worth 3 pts</span></div></a>
+    <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>What’s on tap</span></div></a>
+  </div>
   </section>`;
 }
 function gamePage(){
