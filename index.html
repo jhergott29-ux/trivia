@@ -29,7 +29,7 @@ body[data-mode=home]{--bg:light-dark(#e8ebe9,#101412);--on:light-dark(#14201b,#e
 body[data-mode=game],.panel.game{--bg:light-dark(#0f3a2e,#0a1f19);--on:#f3f1ea;--onm:light-dark(#b9d3c7,#8fb0a2);--acc:#ff5a3c;--accd:#d9401f;--accink:#fff}
 body[data-mode=study],.panel.study{--bg:light-dark(#1b3f78,#0c1d3a);--on:#f2f5fb;--onm:light-dark(#c2d1ec,#9fb2d6);--acc:#ffd23f;--accd:#f2c014;--accink:#1d1a10;
   --card2:light-dark(#fff,#13284d);--soft:light-dark(#eef3fb,#1b3561);--line:light-dark(#d6e0f0,#2b4a7c);--ink:light-dark(#131c2e,#eef2fa);--mut:light-dark(#56627a,#a5b4cf)}
-body{transition:background-color .35s}
+
 .panel{background:var(--bg);color:var(--on);border-radius:26px;padding:clamp(18px,4vw,32px);margin-top:20px;box-shadow:0 20px 50px #0003}
 .panel h2{margin:4px 0 6px;font-size:clamp(30px,6vw,40px)}
 .panel .sub{color:var(--onm);margin:0 0 18px;max-width:52ch}
@@ -106,6 +106,9 @@ body{transition:background-color .35s}
 body[data-mode=party]{--bg:light-dark(#4a1424,#240a12);--on:#f8efe9;--onm:#e3c3c8;--acc:#ffb627;--accd:#f0a400;--accink:#2a0b13;
   --card2:light-dark(#fff,#391019);--soft:light-dark(#fbf0f1,#4a1a26);--line:light-dark(#efd7db,#5c2633);--ink:light-dark(#2a0b13,#f8eef0);--mut:light-dark(#7a555c,#cfa9b0)}
 body.hastabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html{min-height:calc(100% + env(safe-area-inset-top))}
+body{min-height:100%}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));
   background:color-mix(in srgb,#0b0d0c 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ffffff14}
 body.hastabs .tabs{display:grid}
@@ -162,7 +165,7 @@ body[data-mode=replay]{--bg:light-dark(#3a281b,#1d140d);--on:#f6ece2;--onm:#d9c2
 @media(prefers-reduced-motion:reduce){.flip{animation:none}body{transition:none}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
-main{--pt:max(clamp(16px,4vw,44px),calc(env(safe-area-inset-top) + 8px));--pb:max(60px,env(safe-area-inset-bottom));max-width:760px;margin:0 auto;padding:var(--pt) max(4vw,14px,env(safe-area-inset-right)) var(--pb)}
+main{--pt:max(clamp(16px,4vw,44px),calc(env(safe-area-inset-top) + 22px));--pb:max(60px,env(safe-area-inset-bottom));max-width:760px;margin:0 auto;padding:var(--pt) max(4vw,14px,env(safe-area-inset-right)) var(--pb)}
 main:has(.launch){--pb:max(14px,env(safe-area-inset-bottom))}
 h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(38px,8vw,56px)}h2{font-size:28px;margin:34px 0 12px}
@@ -654,6 +657,7 @@ function statLine(){
 
 const TABS=[['party','Party'],['game','Practice'],['replay','Replay'],['study','Flashcards'],['stats','Stats']];
 const ICON={replay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg>',party:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M15.6 13.9c3.1 0 5.9 2.1 5.9 5.6"/></svg>',game:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3h6v3.2H9z"/><circle cx="9" cy="12" r="1.4" class="fill"/><circle cx="13" cy="12" r="1.4" class="fill"/><circle cx="17" cy="12" r="1.4" class="fill" style="opacity:0"/><path d="M8 16.5h8"/></svg>',study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h14.5a1 1 0 0 1 1 1V15" opacity=".55"/><rect x="2.5" y="7" width="16.5" height="12" rx="1.4"/><path d="M2.5 10.3h16.5" class="red"/><path d="M5.2 13.6h11M5.2 16.2h7" opacity=".6"/></svg>',stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.4" height="6.5" rx=".8"/><rect x="10.3" y="6.5" width="3.4" height="12" rx=".8"/><rect x="15.6" y="9.5" width="3.4" height="9" rx=".8"/></svg>'};
+{const sync=()=>{const c=getComputedStyle(document.body).backgroundColor;document.documentElement.style.background=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode']});sync()}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;page=b.dataset.t;home()});
 function setTabs(active){const nav=document.getElementById('tabs');document.body.classList.toggle('hastabs',!!active);
   if(!active){nav.innerHTML='';return}
