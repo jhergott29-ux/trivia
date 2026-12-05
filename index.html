@@ -106,10 +106,10 @@ body{transition:background-color .35s}
 body[data-mode=party]{--bg:light-dark(#4a1424,#240a12);--on:#f8efe9;--onm:#e3c3c8;--acc:#ffb627;--accd:#f0a400;--accink:#2a0b13;
   --card2:light-dark(#fff,#391019);--soft:light-dark(#fbf0f1,#4a1a26);--line:light-dark(#efd7db,#5c2633);--ink:light-dark(#2a0b13,#f8eef0);--mut:light-dark(#7a555c,#cfa9b0)}
 body.hastabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));
   background:color-mix(in srgb,#0b0d0c 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ffffff14}
 body.hastabs .tabs{display:grid}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:56px;border-radius:14px;color:#9aa39f;font-size:11.5px;font-weight:600}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:56px;border-radius:14px;color:#9aa39f;font-size:11px;font-weight:600}
 .tab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab svg .fill{fill:currentColor;stroke:none}.tab svg .red{stroke:#e5484d}
 .tab.on{color:var(--acc);background:#ffffff0d}.tab:focus-visible{outline:2px solid var(--acc)}
@@ -136,6 +136,10 @@ span.mk{min-height:0}
 .pod{border-radius:16px 16px 6px 6px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;background:var(--card2);color:var(--ink)}
 .pod b{font-weight:700;font-size:15px;overflow-wrap:anywhere}.pod span{font:400 26px Anton,sans-serif}.pod em{font-style:normal;font-size:12px;color:var(--mut)}
 .pod.p1{order:2;min-height:150px;background:var(--acc);color:var(--accink)}.pod.p1 em{color:inherit}.pod.p2{order:1;min-height:120px}.pod.p3{order:3;min-height:100px}
+body[data-mode=replay]{--bg:light-dark(#3a281b,#1d140d);--on:#f6ece2;--onm:#d9c2ad;--acc:#f2a65a;--accd:#e48f3c;--accink:#2a1a0e;
+  --card2:light-dark(#fff,#2e2016);--soft:light-dark(#f8efe6,#3a2a1d);--line:light-dark(#eadccd,#4a3626);--ink:light-dark(#2a1a0e,#f6ece2);--mut:light-dark(#76604c,#c8ad95)}
+.nightcard{background:var(--card2);color:var(--ink);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 12px 30px #0003;border-left:6px solid var(--acc)}
+.nightcard .nh{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:space-between;gap:10px;margin-bottom:10px}.nightcard .nh b{font:400 26px/1.1 Anton,sans-serif;text-align:left}.nightcard .chips2 span{background:var(--soft);color:var(--ink)}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -638,6 +642,7 @@ function home(){
   if(page==='game')return gamePage();
   if(page==='study')return studyPage();
   if(page==='stats')return statsPage(false);
+  if(page==='replay')return replayPage();
   partyPage();
 }
 function statLine(){
@@ -647,13 +652,22 @@ function statLine(){
   return bits.length?bits.join(' · '):'Weak spots, high score and accuracy';
 }
 
-const TABS=[['party','Party'],['game','Practice'],['study','Flashcards'],['stats','Stats']];
-const ICON={party:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M15.6 13.9c3.1 0 5.9 2.1 5.9 5.6"/></svg>',game:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3h6v3.2H9z"/><circle cx="9" cy="12" r="1.4" class="fill"/><circle cx="13" cy="12" r="1.4" class="fill"/><circle cx="17" cy="12" r="1.4" class="fill" style="opacity:0"/><path d="M8 16.5h8"/></svg>',study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h14.5a1 1 0 0 1 1 1V15" opacity=".55"/><rect x="2.5" y="7" width="16.5" height="12" rx="1.4"/><path d="M2.5 10.3h16.5" class="red"/><path d="M5.2 13.6h11M5.2 16.2h7" opacity=".6"/></svg>',stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.4" height="6.5" rx=".8"/><rect x="10.3" y="6.5" width="3.4" height="12" rx=".8"/><rect x="15.6" y="9.5" width="3.4" height="9" rx=".8"/></svg>'};
+const TABS=[['party','Party'],['game','Practice'],['replay','Replay'],['study','Flashcards'],['stats','Stats']];
+const ICON={replay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg>',party:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M15.6 13.9c3.1 0 5.9 2.1 5.9 5.6"/></svg>',game:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3h6v3.2H9z"/><circle cx="9" cy="12" r="1.4" class="fill"/><circle cx="13" cy="12" r="1.4" class="fill"/><circle cx="17" cy="12" r="1.4" class="fill" style="opacity:0"/><path d="M8 16.5h8"/></svg>',study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h14.5a1 1 0 0 1 1 1V15" opacity=".55"/><rect x="2.5" y="7" width="16.5" height="12" rx="1.4"/><path d="M2.5 10.3h16.5" class="red"/><path d="M5.2 13.6h11M5.2 16.2h7" opacity=".6"/></svg>',stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.4" height="6.5" rx=".8"/><rect x="10.3" y="6.5" width="3.4" height="12" rx=".8"/><rect x="15.6" y="9.5" width="3.4" height="9" rx=".8"/></svg>'};
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;page=b.dataset.t;home()});
 function setTabs(active){const nav=document.getElementById('tabs');document.body.classList.toggle('hastabs',!!active);
   if(!active){nav.innerHTML='';return}
   nav.innerHTML=TABS.map(([k,l])=>`<button class="tab ${k===active?'on':''}" data-act="tab" data-t="${k}" aria-label="${l}" ${k===active?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}
 const pageHead=(t,sub)=>`<header class="phead"><h1>${t}</h1>${sub?`<p class="lede">${sub}</p>`:''}</header>`;
+function replayPage(){
+  page='replay';document.body.dataset.mode='replay';window.scrollTo(0,0);setTabs('replay');
+  app.innerHTML=pageHead('Replay','Real Pub 819 nights. Play a full solo game with the same mix of categories, halftime and final.')+`<section class="pop">
+  ${NIGHTS.slice().reverse().map(n=>{const k=NIGHTS.indexOf(n);return `<div class="nightcard"><div class="nh"><b>${esc(n.d)}</b><span class="meta">${n.cats.length} categories</span></div>
+    <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+    <p class="meta" style="margin:0 0 14px">Halftime: ${esc(n.half)}<br>Final: ${esc(n.fin)}</p>
+    <button class="btn" data-act="night" data-n="${k}" style="width:100%">Replay This Night</button></div>`}).join('')}
+  <p class="meta" style="color:var(--onm);margin:18px 2px 0">New nights get added here after each trivia night.</p></section>`;
+}
 function partyPage(){
   page='party';document.body.dataset.mode='party';window.scrollTo(0,0);setTabs('party');
   const rj=lsGet('trv-room');
@@ -693,10 +707,6 @@ function gamePage(){
       <button class="btn2" data-act="ph"><b>Halftime</b><span>Practice One</span></button>
       <button class="btn2" data-act="pf"><b>Final</b><span>Practice One</span></button>
     </div>
-    <h2 style="font-size:26px;margin-top:26px">Replay a Pub 819 Night</h2>
-    ${NIGHTS.map((n,k)=>`<div class="sheet night"><div class="nh"><b>${esc(n.d)}</b><button class="btn" data-act="night" data-n="${k}">Replay This Mix</button></div>
-      <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
-      <p class="meta" style="margin:0">Halftime: ${esc(n.half)} · Final: ${esc(n.fin)}</p></div>`).join('')}
   </section>
   <details><summary>How the Scoring Works Here</summary><ul>
     <li><b>Rounds 1–3:</b> three questions each. Assign 2, 4 and 6 — each value once per round.</li>
