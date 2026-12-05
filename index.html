@@ -628,7 +628,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 4';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 5';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -683,7 +683,7 @@ function partyPage(){
   app.innerHTML=pageHead('Party','Play with a crew.')+`<section class="pop">
   <div class="links">
     <a href="https://www.getaclutrivia.com/" target="_blank" rel="noopener"><i class="ic q" aria-hidden="true">?</i><div><b>QOTD</b><span>Worth 3 pts</span></div></a>
-    <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>This week</span></div></a>
+    <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>What’s on tap</span></div></a>
   </div>
   ${rj?`<button class="btn rejoin" data-act="rejoin" data-code="${esc(rj)}" style="width:100%;margin-top:14px">Rejoin Game ${esc(rj)}</button>`:''}
   <div class="pcards">
