@@ -102,6 +102,7 @@ body{transition:background-color .35s}
 .maxpts{width:100%;border-collapse:collapse;font-size:15px}.maxpts td{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--on) 14%,transparent);color:var(--onm)}
 .maxpts td:first-child{color:var(--on);font-weight:600;padding-right:10px}.maxpts td:last-child{text-align:right;font:400 20px Anton,sans-serif;color:var(--on);white-space:nowrap;padding-left:10px}
 .maxpts tr:first-child td{border-top:0}.maxpts .tot td{border-top:2px solid color-mix(in srgb,var(--on) 30%,transparent);color:var(--on);font-weight:700}.maxpts .tot td:last-child{color:var(--acc);font-size:24px}
+.leftwarn{background:color-mix(in srgb,var(--no) 16%,transparent);color:var(--no);border:2px solid var(--no);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin:0 0 12px}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -589,9 +590,9 @@ const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-let stats={},focus=true,pubMix=true,seen={},games=[];
-try{stats=JSON.parse(localStorage.getItem('trv-stats')||'{}');seen=JSON.parse(localStorage.getItem('trv-seen')||'{}');games=JSON.parse(localStorage.getItem('trv-games')||'[]');focus=localStorage.getItem('trv-focus')!=='0';pubMix=localStorage.getItem('trv-pub')!=='0'}catch(e){}
-const save=()=>{try{localStorage.setItem('trv-stats',JSON.stringify(stats));localStorage.setItem('trv-seen',JSON.stringify(seen));localStorage.setItem('trv-games',JSON.stringify(games));localStorage.setItem('trv-focus',focus?'1':'0');localStorage.setItem('trv-pub',pubMix?'1':'0')}catch(e){}};
+let stats={},focus=true,pubMix=true,strict=true,seen={},games=[];
+try{stats=JSON.parse(localStorage.getItem('trv-stats')||'{}');seen=JSON.parse(localStorage.getItem('trv-seen')||'{}');games=JSON.parse(localStorage.getItem('trv-games')||'[]');focus=localStorage.getItem('trv-focus')!=='0';pubMix=localStorage.getItem('trv-pub')!=='0';strict=localStorage.getItem('trv-strict')!=='0'}catch(e){}
+const save=()=>{try{localStorage.setItem('trv-stats',JSON.stringify(stats));localStorage.setItem('trv-seen',JSON.stringify(seen));localStorage.setItem('trv-games',JSON.stringify(games));localStorage.setItem('trv-focus',focus?'1':'0');localStorage.setItem('trv-pub',pubMix?'1':'0');localStorage.setItem('trv-strict',strict?'1':'0')}catch(e){}};
 const rec=(cat,ok)=>{const s=stats[cat]||(stats[cat]={c:0,n:0});s.n++;if(ok)s.c++;save()};
 const pct=cat=>{const s=stats[cat];return s&&s.n?Math.round(100*s.c/s.n):null};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)};
@@ -641,6 +642,7 @@ function gamePage(){
       <div class="foot">
         <label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on our weak spots</label>
         <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>
+        <label class="tog"><input type="checkbox" id="strict" ${strict?'checked':''}> No Googling: leaving the app marks it wrong</label>
         <div class="startpair"><button class="btn" data-act="start">Play Solo</button><button class="btn" data-act="lobby">Start Lobby</button></div>
       </div>
     </div>
@@ -761,7 +763,7 @@ function show(){
   if(left.length===1)G.v=left[0];
   const freeOK=!G.free[h];
   if(G.phase==='ask'){
-    app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${G.qi+1} of 3</span>
+    app.innerHTML=top()+`<div class="card pop">${G.left?'<div class="leftwarn">You left the app, so this one counts as wrong.</div>':''}<span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${G.qi+1} of 3</span>
     <p class="q">${esc(q.q)}</p>
     <label class="l" for="guess">Your answer</label><input type="text" id="guess" autocomplete="off" value="${esc(G.guess)}" placeholder="Write it like you would on the sheet">
     <label class="l">Assign points</label>
@@ -775,6 +777,7 @@ function show(){
     ${G.guess?`<p class="meta" style="margin:-6px 0 10px">You wrote: <b>${esc(G.guess)}</b></p>`:''}
     <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
     ${G.uf?`<p class="ok"><b>Free played — +${G.v} no matter what.</b></p><button class="btn" data-act="grade" data-ok="1">Next</button>`
+    :G.left?`<div class="leftwarn">Marked wrong: you left the app during this question.</div><button class="btn" data-act="grade" data-ok="0">Next</button>`
     :`<div class="row"><button class="okb" data-act="grade" data-ok="1">We Got It +${G.v}</button><button class="nob" data-act="grade" data-ok="0">We Missed It</button></div>`}</div>`;
   }
 }
@@ -796,12 +799,12 @@ function halftime(){
   if(!done)foot=`<div class="row" style="margin-top:16px">${freeOK?`<button class="freebtn ${G.hf?'on':''}" data-act="hfree">${G.hf?'Free Played (Covers One Miss)':'Play Our Free'}</button>`:'<span class="meta">First-half Free already used</span>'}
     <button class="btn" data-act="hsub" ${G.hs.filter(x=>x===null).length>(G.hf?1:0)?'disabled':''}>Turn It In</button></div>`;
   else foot=`<div class="ans" style="margin-top:16px"><span class="meta">Halftime</span><div class="big">+${G.hpts}</div><div class="meta">${G.hnote}</div></div><button class="btn" data-act="next">${G.stages.length>1?'Start the Second Half':'See Results'}</button>`;
-  app.innerHTML=top()+`<div class="card pop"><span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p><p class="meta" style="margin:0 0 8px">Each choice can be used more than once — or not at all.</p>${body}${foot}</div>`;
+  app.innerHTML=top()+`<div class="card pop">${G.left?'<div class="leftwarn">You left the app, so this halftime won’t count.</div>':''}<span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p><p class="meta" style="margin:0 0 8px">Each choice can be used more than once — or not at all.</p>${body}${foot}</div>`;
 }
 function finale(){
   const F=G.fin,done=G.fdone;
   const items=done?[0,1,2,3]:G.fo;
-  app.innerHTML=top()+`<div class="card pop"><span class="tag">Final Question</span><p class="q">${esc(F.t)}</p>
+  app.innerHTML=top()+`<div class="card pop">${G.left?'<div class="leftwarn">You left the app, so you’ll lose your wager.</div>':''}<span class="tag">Final Question</span><p class="q">${esc(F.t)}</p>
   ${done?'<p class="meta">Correct order:</p>':'<p class="meta">Tap them in order, 1 to 4. Tap again to undo.</p>'}
   <div class="rank">${items.map(i=>{const r=done?i+1:G.ord.indexOf(i)+1;const mine=G.ord.indexOf(i)+1;
     return `<button class="${r?'on':''}" data-act="ord" data-i="${i}" ${done?'disabled':''}><span class="n">${r||''}</span><span>${esc(done?F.i[i]:F.i[i].replace(/\s*\(.*\)$/,''))}${done?`<span class="meta ${mine===i+1?'ok':'no'}"> · you said ${mine}</span>`:''}</span></button>`}).join('')}</div>
@@ -850,6 +853,18 @@ function showS(){
   :`<button class="btn" data-act="reveal" style="width:100%">Show Answer</button>`}</div>`;
 }
 
+/* ---- leaving the app ---- */
+let hidAt=0;
+function soloAsking(){if(!G||!strict||G.si>=G.stages.length)return false;const s=G.stages[G.si];
+  if(s==='H')return !G.hdone;if(s==='F')return !G.fdone;return G.phase==='ask'}
+function teamAsking(){if(!T||!T.room||!T.room.strict||T.room.status!=='playing')return false;const TS=tState(T.room);return TS.phase==='ask'&&!T.room.lock}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hidAt=Date.now();return}
+  const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away<LEAVE_GRACE)return;
+  if(soloAsking()&&!(G.uf&&typeof G.stages[G.si]==='number')){G.left=true;show()}
+  if(teamAsking()&&Net)Net.update(tRoot()+'/left',{[T.me]:true});
+});
+const LEAVE_GRACE=3000;
 /* ================= Team play ================= */
 const FB_CONFIG=null;
 const TEAM_SECS=180;
@@ -1009,6 +1024,8 @@ function voteRows(R,fmt){const ps=tPlayers(R).filter(p=>p.on),V=R.votes||{};
   return `<ul class="tvotes">${ps.map(p=>`<li><b>${esc(p.name)}</b><span>${fmt(V[p.id]||{})}</span></li>`).join('')}</ul>`}
 function agreeCount(R,sig){const ps=tPlayers(R).filter(p=>p.on),V=R.votes||{};const sigs=ps.map(p=>sig(V[p.id]||{}));const c={};sigs.forEach(x=>{if(x)c[x]=(c[x]||0)+1});
   const mx=Object.values(c).length?Math.max(...Object.values(c)):0;return{n:ps.length,agree:mx}}
+function leftNames(R,ids){return ids.map(id=>esc(tName(R,id))).join(', ')}
+function leftBox(R,what){const ids=Object.keys(R.left||{});return R.strict&&ids.length?`<div class="leftwarn">${leftNames(R,ids)} left the app — ${what}.</div>`:''}
 function tQuestion(R,host,s){
   const TS=tState(R),h=halfOf(s),q=arr(arr(R.game.qs)[s-1])[TS.qi],left=leftVals(s,TS),freeOK=!TS.free[h],V=R.votes||{},mine=V[T.me]||{},SG=R.sugg||{};
   const ps=tPlayers(R).filter(p=>p.on);
@@ -1018,12 +1035,13 @@ function tQuestion(R,host,s){
     <p class="meta" style="margin:-6px 0 10px">Team answer: <b>${esc(L.t)}</b> <span class="how">${L.how==='agreed'?'everyone agreed':L.how==='host'?'host locked it':'time ran out'}</span></p>
     <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
     ${host?(L.f?`<p class="ok"><b>Free played — +${L.v} no matter what.</b></p><button class="btn" data-tact="grade" data-ok="1" style="width:100%">Next</button>`
+      :L.left?`<div class="leftwarn">Marked wrong: ${leftNames(R,arr(L.left))} left the app.</div><button class="btn" data-tact="grade" data-ok="0" style="width:100%">Next</button>`
       :`<div class="row"><button class="okb" data-tact="grade" data-ok="1">We Got It +${L.v}</button><button class="nob" data-tact="grade" data-ok="0">We Missed It</button></div>`)
-      :`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to mark it…</p>`}</div>`}
+      :`${L.left&&!L.f?`<div class="leftwarn">Marked wrong: ${leftNames(R,arr(L.left))} left the app.</div>`:''}<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to mark it…</p>`}</div>`}
   const sl=Object.keys(SG).map(id=>({id,t:SG[id].t,by:SG[id].by,n:ps.filter(p=>(V[p.id]||{}).s===id).length})).sort((a,b)=>b.n-a.n||a.id.localeCompare(b.id));
   const vc=v=>ps.filter(p=>(V[p.id]||{}).v===v).length,fc=ps.filter(p=>(V[p.id]||{}).f).length;
   const ag=agreeCount(R,v=>v.s&&v.v?v.s+'|'+v.v+'|'+!!v.f:'');
-  return tBar(R,`Round ${s} · Q${TS.qi+1}`)+tClock()+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${TS.qi+1} of 3</span>
+  return tBar(R,`Round ${s} · Q${TS.qi+1}`)+tClock()+`<div class="card pop">${leftBox(R,'this one counts as wrong')}<span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${TS.qi+1} of 3</span>
   <p class="q">${esc(q.q)}</p>
   <label class="l">Team Answers — Tap the One You Back</label>
   <div class="tsugs">${sl.length?sl.map(x=>`<button class="tsug ${mine.s===x.id?'on':''}" data-tact="vs" data-id="${esc(x.id)}"><span>${esc(x.t)}</span><em>${x.n}</em></button>`).join(''):'<p class="meta" style="margin:0">No answers yet. Suggest one below.</p>'}</div>
@@ -1048,7 +1066,7 @@ function tHalf(R,host){
     ${host?`<button class="btn" data-tact="nexthalf" style="width:100%">Start the Second Half</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
   const cnt=(k,j)=>ps.filter(p=>{const h=(V[p.id]||{}).h;return h&&arr(h)[k]===j}).length;
   const ag=agreeCount(R,v=>{const h=v.h?arr(v.h):null;return h&&h.every(x=>x>-1)?h.join(',')+'|'+!!v.f:''});
-  return tBar(R,'Halftime')+tClock()+`<div class="card pop"><span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p>
+  return tBar(R,'Halftime')+tClock()+`<div class="card pop">${leftBox(R,'this halftime won’t count')}<span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p>
   <p class="meta" style="margin:0 0 8px">3 points each, +3 if the team gets all four.</p>
   ${I.map((it,k)=>`<div class="hitem"><p>${k+1}. ${esc(it[0])}</p><div class="seg">${O.map((o,j)=>`<button class="${mh[k]===j?'on':''}" data-tact="vh" data-k="${k}" data-j="${j}">${esc(o)} <small class="cnt">${cnt(k,j)||''}</small></button>`).join('')}</div></div>`).join('')}
   <div class="row" style="margin-top:12px">${freeOK?`<button class="freebtn ${mine.f?'on':''}" data-tact="vf">${mine.f?'Free: Yes':'Use Our Free?'}</button>`:'<span class="meta">First-half Free already used</span>'}</div>
@@ -1063,7 +1081,7 @@ function tFinal(R,host){
     <div class="ans" style="margin-top:16px"><span class="meta">${L.ok?'Nailed it':'Not quite'} · wagered ${L.w}</span><div class="big ${L.ok?'ok':'no'}">${L.ok?'+':'−'}${L.w}</div></div>
     ${host?`<button class="btn" data-tact="finish" style="width:100%">See Results</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
   const ag=agreeCount(R,v=>{const o=v.o?arr(v.o):[];return o.length===4?o.join(',')+'|'+(v.w==null?10:v.w):''});
-  return tBar(R,'Final Question')+tClock()+`<div class="card pop"><span class="tag">Final Question</span><p class="q">${esc(F.t)}</p>
+  return tBar(R,'Final Question')+tClock()+`<div class="card pop">${leftBox(R,'the team loses the wager')}<span class="tag">Final Question</span><p class="q">${esc(F.t)}</p>
   <p class="meta">Tap them in order, 1 to 4. Tap again to undo.</p>
   <div class="rank">${fo.map(i=>{const r=mo.indexOf(i)+1;return `<button class="${r?'on':''}" data-tact="vo" data-i="${i}"><span class="n">${r||''}</span><span>${esc(String(FI[i]).replace(/\s*\(.*\)$/,''))}</span></button>`}).join('')}</div>
   <label class="l" for="twager">Your Wager Vote</label><div class="wager"><span class="big" id="twv">${mw}</span><span class="meta">of 20</span></div>
@@ -1094,15 +1112,15 @@ function hostCheck(){if(!T||!T.room||!Net)return;const R=T.room;if(R.status!=='p
   const s=FULL[TS.si],ps=tPlayers(R).filter(p=>p.on),c=consensus(R,ps,s);
   if(c){T.locking=k;return doLock(R,s,TS,c,'agreed')}
   if(Net.now()>TS.deadline){T.locking=k;doLock(R,s,TS,fallback(R,ps,s,TS),'time')}}
-function doLock(R,s,TS,c,how){const root=tRoot();
-  if(s==='H'){const I=arr(R.game.half.i).map(arr);let right=I.filter((it,k)=>c.h[k]===it[1]).length;let note=`${right} of 4 right`;
+function doLock(R,s,TS,c,how){const root=tRoot(),gone=R.strict?Object.keys(R.left||{}):[];
+  if(s==='H'){const I=arr(R.game.half.i).map(arr);let right=gone.length?0:I.filter((it,k)=>c.h[k]===it[1]).length;let note=gone.length?'Someone left the app — none counted':`${right} of 4 right`;
     const fr=TS.free.slice();if(c.f){fr[0]=true;if(right<4){right++;note+=', Free covers one miss'}}
     const pts=right*3+(right===4?3:0);if(right===4)note+=' · +3 sweep bonus';
     return Net.update(root,{lock:{h:c.h,f:c.f,pts,note,how},'st/phase':'reveal','st/score':TS.score+pts,'st/free':fr})}
-  if(s==='F'){const ok=c.o.every((v,k)=>v===k);return Net.update(root,{lock:{o:c.o,w:c.w,ok,how},'st/phase':'reveal','st/score':TS.score+(ok?c.w:-c.w)})}
+  if(s==='F'){const ok=!gone.length&&c.o.every((v,k)=>v===k);return Net.update(root,{lock:{o:c.o,w:c.w,ok,how},'st/phase':'reveal','st/score':TS.score+(ok?c.w:-c.w)})}
   const SG=R.sugg||{};const t=c.s&&SG[c.s]?SG[c.s].t:'(no answer)';
-  return Net.update(root,{lock:{t,v:c.v,f:!!c.f,how},'st/phase':'reveal'})}
-const clearQ={sugg:null,votes:null,lock:null};
+  return Net.update(root,{lock:{t,v:c.v,f:!!c.f,how,left:gone.length&&!c.f?gone:null},'st/phase':'reveal'})}
+const clearQ={sugg:null,votes:null,lock:null,left:null};
 /* ---- actions ---- */
 async function teamAct(a,d,el){
   if(!T)return;const R=T.room,root=tRoot(),me=T.me;
@@ -1110,7 +1128,7 @@ async function teamAct(a,d,el){
   if(a==='invite'){const l=d.link;try{await navigator.clipboard.writeText(l);toast('Invite link copied')}catch(e){toast(l)}return}
   if(!R)return;const TS=tState(R),s=FULL[TS.si],V=(R.votes||{})[me]||{};
   if(a==='start'){const qs=genQs(null),half=pick(HALF),fin=pick(FINAL);
-    return Net.update(root,{status:'playing',game:{qs,half,fin,fo:shuf([0,1,2,3])},st:{si:0,qi:0,phase:'intro',score:0,free:[false,false]},...clearQ})}
+    return Net.update(root,{strict,status:'playing',game:{qs,half,fin,fo:shuf([0,1,2,3])},st:{si:0,qi:0,phase:'intro',score:0,free:[false,false]},...clearQ})}
   if(a==='beginround')return Net.update(root,{'st/phase':'ask','st/deadline':Net.now()+TEAM_SECS*1000,...clearQ});
   if(a==='vs')return Net.update(root+'/votes/'+me,{s:d.id});
   if(a==='vv')return Net.update(root+'/votes/'+me,{v:+d.v});
@@ -1118,7 +1136,7 @@ async function teamAct(a,d,el){
   if(a==='vh'){const h=V.h?arr(V.h).slice():[-1,-1,-1,-1];h[+d.k]=+d.j;return Net.update(root+'/votes/'+me,{h})}
   if(a==='vo'){const o=V.o?arr(V.o).slice():[];const i=+d.i,p=o.indexOf(i);if(p>-1)o.splice(p,1);else if(o.length<4)o.push(i);return Net.update(root+'/votes/'+me,{o:o.length?o:null})}
   if(a==='locknow'){if(!amHost(R)||R.lock)return;const ps=tPlayers(R).filter(p=>p.on);T.locking=TS.si+'-'+TS.qi;return doLock(R,s,TS,consensus(R,ps,s)||fallback(R,ps,s,TS),'host')}
-  if(a==='grade'){if(!R.lock||TS.phase!=='reveal')return;const L=R.lock,q=arr(arr(R.game.qs)[s-1])[TS.qi],ok=L.f||d.ok==='1';
+  if(a==='grade'){if(!R.lock||TS.phase!=='reveal')return;const L=R.lock,q=arr(arr(R.game.qs)[s-1])[TS.qi],ok=L.f||(!L.left&&d.ok==='1');
     const rl=TS.rl.concat([{cat:q.cat,q:q.q,a:q.a,v:L.v,ok,free:!!L.f}]),fr=TS.free.slice();if(L.f)fr[halfOf(s)]=true;
     const up={'st/rl':rl,'st/score':TS.score+(ok?L.v:0),'st/free':fr,...clearQ};
     if(TS.qi<2){up['st/qi']=TS.qi+1;up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000}else up['st/phase']='recap';
@@ -1144,7 +1162,7 @@ app.addEventListener('input',e=>{
   if(e.target.id==='guess'&&G)G.guess=e.target.value;
   if(e.target.id==='wager'&&G){G.wager=+e.target.value;$('#wv').textContent=G.wager}
 });
-app.addEventListener('change',e=>{if(e.target.id==='focus'){focus=e.target.checked;save()}if(e.target.id==='pubmix'){pubMix=e.target.checked;save()}});
+app.addEventListener('change',e=>{if(e.target.id==='focus'){focus=e.target.checked;save()}if(e.target.id==='pubmix'){pubMix=e.target.checked;save()}if(e.target.id==='strict'){strict=e.target.checked;save()}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='guess'&&G&&G.v){G.phase='reveal';show()}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -1174,22 +1192,22 @@ app.addEventListener('click',e=>{
   if(a==='grade'){
     const s=st(),h=halfOf(s),q=G.qs[s-1][G.qi],ok=d.ok==='1';
     if(G.uf)G.free[h]=true;else rec(q.cat,ok);
-    G.rl.push({...q,v:G.v,ok,free:G.uf});if(ok)G.score+=G.v;
-    G.qi++;G.v=null;G.uf=false;G.guess='';G.phase=G.qi>=3?'recap':'ask';return show()}
+    G.rl.push({...q,v:G.v,ok,free:G.uf,left:!!G.left&&!G.uf});if(ok)G.score+=G.v;
+    G.qi++;G.v=null;G.uf=false;G.guess='';G.left=false;G.phase=G.qi>=3?'recap':'ask';return show()}
   if(a==='begin'){G.phase='ask';return show()}
-  if(a==='nextround'){G.log.push(...G.rl);G.rl=[];G.qi=0;G.phase='intro';G.si++;return show()}
-  if(a==='next'){G.si++;return show()}
+  if(a==='nextround'){G.left=false;G.log.push(...G.rl);G.rl=[];G.qi=0;G.phase='intro';G.si++;return show()}
+  if(a==='next'){G.left=false;G.si++;return show()}
   if(a==='hs'){G.hs[+d.k]=+d.j;return show()}
   if(a==='hfree'){G.hf=!G.hf;return show()}
   if(a==='hsub'){
-    const H=G.half;let right=H.i.filter((it,k)=>G.hs[k]===it[1]).length;H.i.forEach((it,k)=>rec(H.cat,G.hs[k]===it[1]));
-    let note=`${right} of 4 right`;
+    const H=G.half;let right=G.left?0:H.i.filter((it,k)=>G.hs[k]===it[1]).length;if(!G.left)H.i.forEach((it,k)=>rec(H.cat,G.hs[k]===it[1]));
+    let note=G.left?'Left the app — none counted':`${right} of 4 right`;
     if(G.hf){G.free[0]=true;if(right<4){right++;note+=', Free covers one miss'}}
     G.hpts=right*3+(right===4?3:0);if(right===4)note+=' · +3 sweep bonus';
     G.hnote=note;G.score+=G.hpts;G.hdone=true;return show()}
   if(a==='ord'){const i=+d.i,p=G.ord.indexOf(i);if(p>-1)G.ord.splice(p,1);else if(G.ord.length<4)G.ord.push(i);return show()}
   if(a==='oclear'){G.ord=[];return show()}
-  if(a==='fsub'){G.fok=G.ord.every((v,k)=>v===k);G.score+=G.fok?G.wager:-G.wager;G.fdone=true;return show()}
+  if(a==='fsub'){G.fok=!G.left&&G.ord.every((v,k)=>v===k);G.score+=G.fok?G.wager:-G.wager;G.fdone=true;return show()}
 });
 {const jp=new URLSearchParams(location.search).get('join');if(jp&&/^[A-Za-z]{4}$/.test(jp)){page='game';teamForm('join',jp.toUpperCase())}else home()}
 }
