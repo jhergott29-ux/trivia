@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Monday Trivia Prep</title>
+<title>Pub 819 Trivia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -657,7 +657,7 @@ const pageHead=(t,sub)=>`<header class="phead"><h1>${t}</h1>${sub?`<p class="led
 function partyPage(){
   page='party';document.body.dataset.mode='party';window.scrollTo(0,0);setTabs('party');
   const rj=lsGet('trv-room');
-  app.innerHTML=pageHead('Party','Play with the crew before Monday.')+`<section class="pop">
+  app.innerHTML=pageHead('Party','Play with the crew.')+`<section class="pop">
   <div class="links">
     <a href="https://www.getaclutrivia.com/" target="_blank" rel="noopener"><i class="ic q" aria-hidden="true">?</i><div><b>QOTD</b><span>Worth 3 pts</span></div></a>
     <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>This week</span></div></a>
@@ -678,7 +678,7 @@ function partyPage(){
 function gamePage(){
   page='game';document.body.dataset.mode='game';window.scrollTo(0,0);setTabs('game');
   const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
-  app.innerHTML=pageHead('Practice','A full solo game scored like Monday, or drill just the halftime or final.')+`<section class="pg pop" id="p-game">
+  app.innerHTML=pageHead('Practice','A full solo game scored like trivia night, or drill just the halftime or final.')+`<section class="pg pop" id="p-game">
     <div class="sheet pop">
       ${cell('R1','2·4·6')}${cell('R2','2·4·6')}${cell('R3','2·4·6')}${cell('Half','4×3 +3','hl')}
       ${cell('R4','5·7·9')}${cell('R5','5·7·9')}${cell('R6','5·7·9')}${cell('Final','±20','hl')}
@@ -853,7 +853,7 @@ function finale(){
 }
 function results(){
   const miss=G.log.filter(x=>!x.ok),full=G.stages.length>1;
-  const txt=`Monday trivia prep: ${G.score}${full?'/'+MAX:''} pts.`+(miss.length?` Missed: ${miss.map(x=>x.cat).join(', ')}.`:'');
+  const txt=`Pub 819 trivia practice: ${G.score}${full?'/'+MAX:''} pts.`+(miss.length?` Missed: ${miss.map(x=>x.cat).join(', ')}.`:'');
   G.share=txt;
   if(full&&!G.saved){G.saved=true;const prev=games.length?Math.max(...games.map(g=>g.s)):null;games.push({s:G.score,t:Date.now()});games=games.slice(-100);save();G.newBest=prev===null||G.score>prev}
   app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">Home</button><b>Final Tally</b><span></span></div>
