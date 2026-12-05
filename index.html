@@ -76,7 +76,32 @@ body{transition:background-color .35s}
 @media(max-width:420px){.tile{padding:12px 10px}.tile small{font-size:12px}}
 .jump .pips{align-self:stretch}.jump .pips i.r{margin-left:auto}
 .bar .ghost{background:color-mix(in srgb,var(--on) 12%,transparent);color:var(--on);font-weight:700;border-radius:999px;padding:8px 16px;min-height:40px;flex:none}
-.bar .ghost:hover{background:color-mix(in srgb,var(--on) 20%,transparent)}
+.bar .ghost:hover{background:color-mix(in srgb,var(--on) 20%,transparent)} 
+.startpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}.startpair .btn{width:100%}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px}
+.joinrow input{font:inherit;font-size:18px;letter-spacing:.15em;text-transform:uppercase;padding:10px 14px;border-radius:12px;border:2px solid color-mix(in srgb,var(--on) 18%,transparent);background:color-mix(in srgb,var(--on) 6%,transparent);color:var(--on);min-height:44px}
+.joinrow input::placeholder{letter-spacing:normal;text-transform:none;color:var(--onm)}
+.rejoin{width:100%;margin-top:10px;border:2px solid var(--acc)}
+.tcode{font:400 clamp(56px,16vw,84px)/1 Anton,sans-serif;letter-spacing:.12em;color:var(--acc);margin:6px 0 10px}
+.tplayers{list-style:none;margin:0;padding:0}.tplayers li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.tplayers li:first-child{border-top:0}
+.tplayers em{font-style:normal;font-size:12px;font-weight:700;background:var(--acc);color:var(--accink);border-radius:999px;padding:1px 8px}.tplayers small{color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.dot.on{background:var(--ok)}
+.tclockwrap{display:flex;align-items:center;gap:12px;margin:-4px 0 12px}
+#tclock{font:400 34px/1 Anton,sans-serif;min-width:70px;color:var(--on)}#tclock.low{color:var(--acc)}
+.tclockbar{flex:1;height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.tclockbar i{display:block;height:100%;background:var(--acc);transition:width .5s linear}
+.tsugs{display:flex;flex-direction:column;gap:8px}
+.tsug{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--soft);color:var(--ink);border:2px solid var(--line);font-weight:600}
+.tsug.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.tsug em{font-style:normal;font-size:13px;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--card2);color:var(--mut)}
+.tsug.on em{background:var(--acc);color:var(--accink)}
+.tadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.cnt{font:600 12px "Work Sans",sans-serif;opacity:.8;margin-left:4px;vertical-align:super}
+.tagree{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:2px}.tagree span{font-size:13px;color:var(--mut)}
+.tagree.all{background:color-mix(in srgb,var(--ok) 18%,transparent)}.tagree.all b{color:var(--ok)}
+.tvotes{list-style:none;margin:10px 0 0;padding:0}.tvotes li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.tvotes li:first-child{border-top:0}.tvotes span{color:var(--mut);text-align:right}
+.how{font-size:12px;font-weight:700;background:var(--soft);border-radius:999px;padding:1px 8px;margin-left:4px}
+.maxpts{width:100%;border-collapse:collapse;font-size:15px}.maxpts td{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--on) 14%,transparent);color:var(--onm)}
+.maxpts td:first-child{color:var(--on);font-weight:600;padding-right:10px}.maxpts td:last-child{text-align:right;font:400 20px Anton,sans-serif;color:var(--on);white-space:nowrap;padding-left:10px}
+.maxpts tr:first-child td{border-top:0}.maxpts .tot td{border-top:2px solid color-mix(in srgb,var(--on) 30%,transparent);color:var(--on);font-weight:700}.maxpts .tot td:last-child{color:var(--acc);font-size:24px}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -616,9 +641,11 @@ function gamePage(){
       <div class="foot">
         <label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on our weak spots</label>
         <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>
-        <button class="btn" data-act="start">Start a Full Game</button>
+        <div class="startpair"><button class="btn" data-act="start">Play Solo</button><button class="btn" data-act="lobby">Start Lobby</button></div>
       </div>
     </div>
+    <form class="joinrow" id="tjoinrow"><input type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Lobby code" aria-label="Lobby code"><button class="btn2" type="submit">Join Lobby</button></form>
+    ${lsGet('trv-room')?`<button class="btn2 rejoin" data-act="rejoin" data-code="${esc(lsGet('trv-room'))}">Rejoin Team ${esc(lsGet('trv-room'))}</button>`:''}
     <div class="pair">
       <button class="btn2" data-act="ph"><b>Halftime</b><span>Practice One</span></button>
       <button class="btn2" data-act="pf"><b>Final</b><span>Practice One</span></button>
@@ -634,8 +661,17 @@ function gamePage(){
     <li><b>Free:</b> one per half. Play it on a question and it counts as correct. The first-half Free can cover one miss on the halftime; there is no Free on the final.</li>
     <li><b>Halftime:</b> four items, three choices. 3 points each, plus 3 bonus if all four are right (15 max).</li>
     <li><b>Final:</b> put four things in order and wager 0–20. All in order wins the wager; anything off loses it.</li>
-    <li>You grade yourselves — type a guess, reveal, and be honest. Max score is ${MAX}.</li>
-  </ul></details>`;
+    <li>You grade yourselves — type a guess, reveal, and be honest.</li>
+  </ul>
+  <h3 style="margin:16px 0 8px;color:var(--on)">Max Points by Part</h3>
+  <table class="maxpts"><tbody>
+    <tr><td>Rounds 1–3</td><td>(2 + 4 + 6) × 3 rounds</td><td>36</td></tr>
+    <tr><td>Halftime</td><td>4 × 3 + 3 sweep bonus</td><td>15</td></tr>
+    <tr><td>Rounds 4–6</td><td>(5 + 7 + 9) × 3 rounds</td><td>63</td></tr>
+    <tr><td>Final</td><td>Max wager</td><td>20</td></tr>
+    <tr class="tot"><td>Total</td><td></td><td>${MAX}</td></tr>
+  </tbody></table>
+  <p class="meta" style="color:var(--onm);margin:10px 0 6px">At Pub 819, the Question of the Day adds 3 more (137 total). It isn’t played in the app.</p></details>`;
 }
 function statsPage(confirmClear){
   page='stats';document.body.dataset.mode='home';
@@ -814,6 +850,296 @@ function showS(){
   :`<button class="btn" data-act="reveal" style="width:100%">Show Answer</button>`}</div>`;
 }
 
+/* ================= Team play ================= */
+const FB_CONFIG=null;
+const TEAM_SECS=180;
+const MOCK=/[?&]mock\b/.test(location.search);
+const teamReady=()=>MOCK||!!FB_CONFIG;
+let Net=null,T=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)})}
+function myId(){const store=MOCK?sessionStorage:localStorage;let id=null;try{id=store.getItem('trv-uid')}catch(e){}
+  if(!id){id=Math.random().toString(36).slice(2,10);try{store.setItem('trv-uid',id)}catch(e){}}return id}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+async function netInit(){
+  if(Net)return Net;
+  if(MOCK){Net=mockNet();return Net}
+  const V='10.14.1';
+  await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);
+  await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-database-compat.js`);
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  const db=firebase.database();let off=0;
+  db.ref('.info/serverTimeOffset').on('value',s=>{off=s.val()||0});
+  Net={
+    get:async p=>(await db.ref(p).get()).val(),
+    set:(p,v)=>db.ref(p).set(v),
+    update:(p,v)=>db.ref(p).update(v),
+    on:(p,cb)=>{const r=db.ref(p),f=s=>cb(s.val());r.on('value',f);return()=>r.off('value',f)},
+    presence:p=>{const r=db.ref(p),c=db.ref('.info/connected'),f=s=>{if(s.val()){r.onDisconnect().set(false);r.set(true)}};c.on('value',f);return()=>{c.off('value',f);r.onDisconnect().cancel();r.set(false)}},
+    now:()=>Date.now()+off
+  };
+  return Net;
+}
+function mockNet(){
+  const KEY='trv-mock-db',bc=new BroadcastChannel('trv-mock'),subs=[];
+  let cache=null;const read=()=>{if(cache)return JSON.parse(JSON.stringify(cache));try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
+  const keys=p=>p.split('/').filter(Boolean);
+  const getAt=(o,p)=>keys(p).reduce((a,k)=>a==null?a:a[k],o);
+  const setAt=(o,p,v)=>{const ks=keys(p);let a=o;for(let i=0;i<ks.length-1;i++){if(!a[ks[i]]||typeof a[ks[i]]!=='object')a[ks[i]]={};a=a[ks[i]]}
+    if(v===null||v===undefined)delete a[ks[ks.length-1]];else a[ks[ks.length-1]]=JSON.parse(JSON.stringify(v))};
+  const fire=()=>{const o=read();subs.slice().forEach(s=>s.cb(getAt(o,s.p)??null))};
+  bc.onmessage=m=>{try{cache=JSON.parse(m.data)}catch(e){}fire()};
+  const write=f=>{const o=read();f(o);cache=o;const j=JSON.stringify(o);localStorage.setItem(KEY,j);bc.postMessage(j);setTimeout(fire,0)};
+  return{get:async p=>getAt(read(),p)??null,set:async(p,v)=>write(o=>setAt(o,p,v)),
+    update:async(p,v)=>write(o=>{for(const k in v)setAt(o,p+'/'+k,v[k])}),
+    on:(p,cb)=>{const s={p,cb};subs.push(s);setTimeout(()=>cb(getAt(read(),p)??null),0);return()=>{const i=subs.indexOf(s);if(i>-1)subs.splice(i,1)}},
+    presence:p=>{write(o=>setAt(o,p,true));return()=>write(o=>setAt(o,p,false))},now:()=>Date.now()};
+}
+/* ---- helpers ---- */
+const tRoot=()=>'rooms/'+T.code;
+function tPlayers(R){const P=R.players||{},on=R.online||{};return Object.keys(P).map(id=>({id,name:P[id].name||'?',t:P[id].t||0,on:!!on[id]})).sort((a,b)=>a.t-b.t)}
+function actingHost(R){const ps=tPlayers(R);if(ps.find(p=>p.id===R.host&&p.on))return R.host;const o=ps.find(p=>p.on);return o?o.id:R.host}
+const amHost=R=>actingHost(R)===T.me;
+const tName=(R,id)=>(R.players&&R.players[id]&&R.players[id].name)||'?';
+const arr=x=>Array.isArray(x)?x:x?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):[];
+function tState(R){const s=R.st||{};return{si:s.si||0,qi:s.qi||0,phase:s.phase||'lobby',deadline:s.deadline||0,score:s.score||0,free:[!!(s.free&&arr(s.free)[0]),!!(s.free&&arr(s.free)[1])],rl:arr(s.rl),log:arr(s.log)}}
+function plural(vals,hostVal){const c={};vals.forEach(v=>{if(v==null)return;const k=JSON.stringify(v);c[k]=(c[k]||0)+1});
+  const ks=Object.keys(c);if(!ks.length)return hostVal==null?null:hostVal;const mx=Math.max(...ks.map(k=>c[k]));const tops=ks.filter(k=>c[k]===mx);
+  if(tops.length===1)return JSON.parse(tops[0]);const hk=hostVal==null?null:JSON.stringify(hostVal);return JSON.parse(hk!=null&&tops.includes(hk)?hk:tops[0])}
+function genQs(night){
+  const used=new Set(),qs=[],cats=Object.keys(C);
+  for(let r=0;r<6;r++){const rc=new Set(),round=[];let guard=0;
+    while(round.length<3&&guard++<500){
+      const x=Math.random(),cat=pick(night?night.cats:focus&&x<.35?WEAK:pubMix&&x<.7?PUB:cats);if(rc.has(cat))continue;
+      let av=C[cat].map((_,i)=>i).filter(i=>!used.has(cat+i));if(!av.length)continue;
+      const fresh=av.filter(i=>!seen[cat+'|'+C[cat][i][0]]);
+      if(!fresh.length)C[cat].forEach(d=>delete seen[cat+'|'+d[0]]);else av=fresh;
+      const i=pick(av);used.add(cat+i);rc.add(cat);const d=C[cat][i];seen[cat+'|'+d[0]]=1;round.push({cat,q:d[0],a:d[1],n:d[2]||''});
+    }qs.push(round)}
+  save();return qs;
+}
+const leftVals=(s,TS)=>{const used=TS.rl.map(x=>x.v);return VALS[halfOf(s)].filter(v=>!used.includes(v))};
+/* ---- entry screens ---- */
+function teamForm(kind,code){
+  page='game';document.body.dataset.mode='game';window.scrollTo(0,0);
+  if(!teamReady()){app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">‹ Back</button><b style="margin-left:auto"><span class="mode-tag">Team</span></b></div>
+    <div class="card pop"><h3>Team Play Isn’t Switched On Yet</h3><p class="meta">Team games need the shared Firebase connection, which isn’t set up in this copy of the app. Play Solo works as usual.</p></div>`;return}
+  const nm=lsGet('trv-name')||'';
+  app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">‹ Back</button><b style="margin-left:auto"><span class="mode-tag">Team</span></b></div>
+  <h2 style="margin:6px 0 14px;font-size:clamp(30px,7vw,40px)">${kind==='create'?'Start a Lobby':'Join a Lobby'}</h2>
+  <form class="card pop" id="tform" data-kind="${kind}">
+    ${kind==='join'?`<label class="l" for="tcode">Lobby Code</label><input type="text" id="tcode" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(code||'')}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em;font-size:22px">`:''}
+    <label class="l" for="tname">Your Name</label><input type="text" id="tname" maxlength="16" autocomplete="nickname" value="${esc(nm)}" placeholder="What the team calls you">
+    <p class="meta" id="terr" style="color:var(--no);min-height:1.4em;margin:10px 0 0"></p>
+    <button class="btn" type="submit" style="width:100%;margin-top:6px">${kind==='create'?'Create Lobby':'Join Lobby'}</button>
+  </form>`;
+}
+async function teamSubmit(form){
+  const kind=form.dataset.kind,err=form.querySelector('#terr'),btn=form.querySelector('button[type=submit]');
+  const name=(form.querySelector('#tname').value||'').trim().slice(0,16);
+  if(!name){err.textContent='Add your name so the team knows who’s who.';return}
+  lsSet('trv-name',name);btn.disabled=true;err.textContent='Connecting…';
+  try{
+    await netInit();const me=myId();let code;
+    if(kind==='create'){
+      const L='ABCDEFGHJKLMNPQRSTUVWXYZ';for(let i=0;i<20;i++){code=Array.from({length:4},()=>L[Math.random()*L.length|0]).join('');if(!(await Net.get('rooms/'+code)))break}
+      await Net.set('rooms/'+code,{host:me,created:Net.now(),status:'lobby',players:{[me]:{name,t:Net.now()}},st:{phase:'lobby'}});
+    }else{
+      code=(form.querySelector('#tcode').value||'').trim().toUpperCase();
+      if(!/^[A-Z]{4}$/.test(code)){err.textContent='Lobby codes are 4 letters.';btn.disabled=false;return}
+      const R=await Net.get('rooms/'+code);
+      if(!R){err.textContent='No lobby with that code. Check the letters with your host.';btn.disabled=false;return}
+      const had=R.players&&R.players[me];
+      await Net.update('rooms/'+code+'/players/'+me,{name,t:had?R.players[me].t:Net.now()});
+    }
+    teamEnter(code);
+  }catch(e){err.textContent='Couldn’t connect: '+e.message;btn.disabled=false}
+}
+function teamEnter(code){
+  teamStop();const me=myId();lsSet('trv-room',code);
+  T={code,me,room:null,draft:'',drag:false,key:'',locking:'',unsub:null,unpres:null,tick:null};
+  T.unpres=Net.presence('rooms/'+code+'/online/'+me);
+  T.unsub=Net.on('rooms/'+code,R=>{if(!T||T.code!==code)return;
+    if(!R){toast('That lobby has closed');teamLeave(true);return}
+    T.room=R;if(!T.drag)teamRender();hostCheck()});
+  T.tick=setInterval(()=>{if(!T||!T.room)return;tickClock();hostCheck()},500);
+}
+function teamStop(){if(!T)return;try{T.unsub&&T.unsub()}catch(e){}try{T.unpres&&T.unpres()}catch(e){}clearInterval(T.tick);T=null}
+function teamLeave(clear){if(clear!==false)lsSet('trv-room',null);teamStop();gamePage()}
+async function teamRejoin(code){try{await netInit();const R=await Net.get('rooms/'+code);if(!R){lsSet('trv-room',null);toast('That lobby has closed');return gamePage()}teamEnter(code)}catch(e){toast('Couldn’t connect')}}
+/* ---- rendering ---- */
+function tickClock(){const el=document.getElementById('tclock');if(!el||!T.room)return;const TS=tState(T.room);
+  const ms=Math.max(0,TS.deadline-Net.now()),s=Math.ceil(ms/1000);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  el.classList.toggle('low',s<=30);const b=document.getElementById('tclockbar');if(b)b.style.width=(100*ms/(TEAM_SECS*1000))+'%'}
+function tBar(R,label){const TS=tState(R);return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b><span class="mode-tag">Team ${esc(T.code)}</span>${label}</b><div class="score"><b>${TS.score}</b> pts</div></div>
+  <div class="dots">${FULL.map((_,i)=>`<i class="${i<TS.si?'done':i===TS.si?'on':''}"></i>`).join('')}</div>`}
+function tClock(){return `<div class="tclockwrap"><span id="tclock">3:00</span><div class="tclockbar"><i id="tclockbar"></i></div></div>`}
+function teamRender(){
+  const R=T.room,TS=tState(R),host=amHost(R),key=R.status+TS.si+'-'+TS.qi+TS.phase;
+  if(key!==T.key){T.key=key;window.scrollTo(0,0)}
+  const hadFocus=document.activeElement&&document.activeElement.id==='tsugg';
+  document.body.dataset.mode='game';
+  if(R.status==='lobby')app.innerHTML=tLobby(R,host);
+  else if(R.status==='done'||TS.phase==='done')app.innerHTML=tDone(R,host);
+  else{const s=FULL[TS.si];
+    app.innerHTML=TS.phase==='intro'?tIntro(R,host,s):TS.phase==='recap'?tRecap(R,host,s):s==='H'?tHalf(R,host):s==='F'?tFinal(R,host):tQuestion(R,host,s)}
+  const inp=document.getElementById('tsugg');if(inp){inp.value=T.draft;if(hadFocus){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
+  tickClock();
+}
+function tLobby(R,host){
+  const ps=tPlayers(R),h=actingHost(R),link=location.origin+location.pathname+'?join='+T.code;
+  return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b style="margin-left:auto"><span class="mode-tag">Team</span></b></div>
+  <div class="card pop" style="text-align:center"><span class="meta">Lobby Code</span><div class="tcode">${esc(T.code)}</div>
+    <p class="meta" style="margin:0 0 12px">Teammates open the app, go to Play a Full Game, and join with this code.</p>
+    <button class="btn2" data-tact="invite" data-link="${esc(link)}" style="width:100%">Copy Invite Link</button></div>
+  <div class="card" style="margin-top:14px"><h3>Team (${ps.filter(p=>p.on).length} here)</h3>
+    <ul class="tplayers">${ps.map(p=>`<li><i class="dot ${p.on?'on':''}"></i><b>${esc(p.name)}</b>${p.id===h?'<em>Host</em>':''}${p.id===T.me?'<small>you</small>':''}</li>`).join('')}</ul></div>
+  <div style="margin-top:16px">${host?`<button class="btn" data-tact="start" style="width:100%">Start Game</button>
+    <p class="meta" style="color:var(--onm);margin:10px 0 0">Everyone answers together: 3 minutes per question, and it locks once you all agree. If time runs out, the most popular pick wins and you break ties.</p>`
+    :`<div class="card"><p style="margin:0;font-weight:600">Waiting for ${esc(tName(R,h))} to start the game…</p></div>`}</div>`;
+}
+function tIntro(R,host,s){
+  const TS=tState(R),Rd=arr(arr(R.game.qs)[s-1]),h=halfOf(s);
+  return tBar(R,`Round ${s}`)+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
+  <p class="q" style="margin-bottom:10px">Round ${s}: Plan Your ${VALS[h].join(', ')}</p>
+  <ul class="list" style="margin-bottom:18px">${Rd.map((x,k)=>`<li><span class="mark">${k+1}</span><div><b>${esc(x.cat)}</b></div><span></span></li>`).join('')}</ul>
+  <p class="meta" style="margin:0 0 16px">Team Free this half: ${TS.free[h]?'used':'still available'}</p>
+  ${host?`<button class="btn" data-tact="beginround" style="width:100%">Start Round ${s}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to start the round…</p>`}</div>`;
+}
+function voteRows(R,fmt){const ps=tPlayers(R).filter(p=>p.on),V=R.votes||{};
+  return `<ul class="tvotes">${ps.map(p=>`<li><b>${esc(p.name)}</b><span>${fmt(V[p.id]||{})}</span></li>`).join('')}</ul>`}
+function agreeCount(R,sig){const ps=tPlayers(R).filter(p=>p.on),V=R.votes||{};const sigs=ps.map(p=>sig(V[p.id]||{}));const c={};sigs.forEach(x=>{if(x)c[x]=(c[x]||0)+1});
+  const mx=Object.values(c).length?Math.max(...Object.values(c)):0;return{n:ps.length,agree:mx}}
+function tQuestion(R,host,s){
+  const TS=tState(R),h=halfOf(s),q=arr(arr(R.game.qs)[s-1])[TS.qi],left=leftVals(s,TS),freeOK=!TS.free[h],V=R.votes||{},mine=V[T.me]||{},SG=R.sugg||{};
+  const ps=tPlayers(R).filter(p=>p.on);
+  if(TS.phase==='reveal'&&R.lock){const L=R.lock;
+    return tBar(R,`Round ${s} · Q${TS.qi+1}`)+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· for ${L.v} pts${L.f?' · Free':''}</span>
+    <p class="q">${esc(q.q)}</p>
+    <p class="meta" style="margin:-6px 0 10px">Team answer: <b>${esc(L.t)}</b> <span class="how">${L.how==='agreed'?'everyone agreed':L.how==='host'?'host locked it':'time ran out'}</span></p>
+    <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
+    ${host?(L.f?`<p class="ok"><b>Free played — +${L.v} no matter what.</b></p><button class="btn" data-tact="grade" data-ok="1" style="width:100%">Next</button>`
+      :`<div class="row"><button class="okb" data-tact="grade" data-ok="1">We Got It +${L.v}</button><button class="nob" data-tact="grade" data-ok="0">We Missed It</button></div>`)
+      :`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to mark it…</p>`}</div>`}
+  const sl=Object.keys(SG).map(id=>({id,t:SG[id].t,by:SG[id].by,n:ps.filter(p=>(V[p.id]||{}).s===id).length})).sort((a,b)=>b.n-a.n||a.id.localeCompare(b.id));
+  const vc=v=>ps.filter(p=>(V[p.id]||{}).v===v).length,fc=ps.filter(p=>(V[p.id]||{}).f).length;
+  const ag=agreeCount(R,v=>v.s&&v.v?v.s+'|'+v.v+'|'+!!v.f:'');
+  return tBar(R,`Round ${s} · Q${TS.qi+1}`)+tClock()+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${TS.qi+1} of 3</span>
+  <p class="q">${esc(q.q)}</p>
+  <label class="l">Team Answers — Tap the One You Back</label>
+  <div class="tsugs">${sl.length?sl.map(x=>`<button class="tsug ${mine.s===x.id?'on':''}" data-tact="vs" data-id="${esc(x.id)}"><span>${esc(x.t)}</span><em>${x.n}</em></button>`).join(''):'<p class="meta" style="margin:0">No answers yet. Suggest one below.</p>'}</div>
+  <form class="tadd" id="taddform"><input type="text" id="tsugg" maxlength="80" autocomplete="off" placeholder="Suggest an answer"><button class="btn2" type="submit">Add</button></form>
+  <label class="l">Points — Tap Your Pick</label>
+  <div class="row"><div class="chips">${VALS[h].map(v=>`<button class="chip ${mine.v===v?'on':''}" data-tact="vv" data-v="${v}" ${left.includes(v)?'':'disabled'}>${v}<small class="cnt">${left.includes(v)?vc(v):''}</small></button>`).join('')}</div>
+  ${freeOK?`<button class="freebtn ${mine.f?'on':''}" data-tact="vf">${mine.f?'Free: Yes':'Use Our Free?'} <small class="cnt">${fc}</small></button>`:`<span class="meta">Free used this half</span>`}</div>
+  <div class="tagree ${ag.agree===ag.n&&ag.n?'all':''}"><b>${ag.agree} of ${ag.n} agree</b><span>Locks when everyone picks the same answer and points.</span></div>
+  ${voteRows(R,v=>[v.s&&SG[v.s]?esc(SG[v.s].t):'…',v.v||'·',v.f?'Free':''].filter(Boolean).join(' · '))}
+  ${host?`<button class="btn2" data-tact="locknow" style="width:100%;margin-top:12px">Lock It In Now</button>`:''}</div>`;
+}
+function tRecap(R,host,s){const TS=tState(R),pts=TS.rl.reduce((t,x)=>t+(x.ok?x.v:0),0);
+  return tBar(R,`Round ${s}`)+`<div class="card pop"><span class="tag">Round ${s} Done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
+  <ul class="list" style="margin:14px 0 20px">${TS.rl.map(lineItem).join('')}</ul>
+  ${host?`<button class="btn" data-tact="nextround" style="width:100%">${s===3?'On to Halftime':s===6?'On to the Final':'Next Round'}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
+function tHalf(R,host){
+  const TS=tState(R),H=R.game.half,O=arr(H.o),I=arr(H.i).map(arr),V=R.votes||{},mine=V[T.me]||{},mh=mine.h?arr(mine.h):[-1,-1,-1,-1],ps=tPlayers(R).filter(p=>p.on),freeOK=!TS.free[0];
+  if(TS.phase==='reveal'&&R.lock){const L=R.lock,lh=arr(L.h);
+    return tBar(R,'Halftime')+`<div class="card pop"><span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p>
+    ${I.map((it,k)=>`<div class="hitem"><p>${k+1}. ${esc(it[0])}</p><div class="meta ${lh[k]===it[1]?'ok':'no'}">Team: ${lh[k]>-1?esc(O[lh[k]]):'no pick'}${lh[k]===it[1]?' ✓':' · Answer: '+esc(O[it[1]])}</div></div>`).join('')}
+    <div class="ans" style="margin-top:16px"><span class="meta">Halftime</span><div class="big">+${L.pts}</div><div class="meta">${esc(L.note)}</div></div>
+    ${host?`<button class="btn" data-tact="nexthalf" style="width:100%">Start the Second Half</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
+  const cnt=(k,j)=>ps.filter(p=>{const h=(V[p.id]||{}).h;return h&&arr(h)[k]===j}).length;
+  const ag=agreeCount(R,v=>{const h=v.h?arr(v.h):null;return h&&h.every(x=>x>-1)?h.join(',')+'|'+!!v.f:''});
+  return tBar(R,'Halftime')+tClock()+`<div class="card pop"><span class="tag">${esc(H.cat)}</span><p class="q" style="margin-bottom:6px">${esc(H.t)}</p>
+  <p class="meta" style="margin:0 0 8px">3 points each, +3 if the team gets all four.</p>
+  ${I.map((it,k)=>`<div class="hitem"><p>${k+1}. ${esc(it[0])}</p><div class="seg">${O.map((o,j)=>`<button class="${mh[k]===j?'on':''}" data-tact="vh" data-k="${k}" data-j="${j}">${esc(o)} <small class="cnt">${cnt(k,j)||''}</small></button>`).join('')}</div></div>`).join('')}
+  <div class="row" style="margin-top:12px">${freeOK?`<button class="freebtn ${mine.f?'on':''}" data-tact="vf">${mine.f?'Free: Yes':'Use Our Free?'}</button>`:'<span class="meta">First-half Free already used</span>'}</div>
+  <div class="tagree ${ag.agree===ag.n&&ag.n?'all':''}"><b>${ag.agree} of ${ag.n} agree</b><span>Locks when everyone has the same four picks.</span></div>
+  ${host?`<button class="btn2" data-tact="locknow" style="width:100%;margin-top:12px">Lock It In Now</button>`:''}</div>`;
+}
+function tFinal(R,host){
+  const TS=tState(R),F=R.game.fin,FI=arr(F.i),fo=arr(R.game.fo),V=R.votes||{},mine=V[T.me]||{},mo=mine.o?arr(mine.o):[],mw=mine.w==null?10:mine.w;
+  if(TS.phase==='reveal'&&R.lock){const L=R.lock,lo=arr(L.o);
+    return tBar(R,'Final Question')+`<div class="card pop"><span class="tag">Final Question</span><p class="q">${esc(F.t)}</p><p class="meta">Correct order:</p>
+    <div class="rank">${[0,1,2,3].map(i=>`<button class="on" disabled><span class="n">${i+1}</span><span>${esc(FI[i])}<span class="meta ${lo.indexOf(i)===i?'ok':'no'}"> · team said ${lo.indexOf(i)+1||'–'}</span></span></button>`).join('')}</div>
+    <div class="ans" style="margin-top:16px"><span class="meta">${L.ok?'Nailed it':'Not quite'} · wagered ${L.w}</span><div class="big ${L.ok?'ok':'no'}">${L.ok?'+':'−'}${L.w}</div></div>
+    ${host?`<button class="btn" data-tact="finish" style="width:100%">See Results</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
+  const ag=agreeCount(R,v=>{const o=v.o?arr(v.o):[];return o.length===4?o.join(',')+'|'+(v.w==null?10:v.w):''});
+  return tBar(R,'Final Question')+tClock()+`<div class="card pop"><span class="tag">Final Question</span><p class="q">${esc(F.t)}</p>
+  <p class="meta">Tap them in order, 1 to 4. Tap again to undo.</p>
+  <div class="rank">${fo.map(i=>{const r=mo.indexOf(i)+1;return `<button class="${r?'on':''}" data-tact="vo" data-i="${i}"><span class="n">${r||''}</span><span>${esc(String(FI[i]).replace(/\s*\(.*\)$/,''))}</span></button>`}).join('')}</div>
+  <label class="l" for="twager">Your Wager Vote</label><div class="wager"><span class="big" id="twv">${mw}</span><span class="meta">of 20</span></div>
+  <input type="range" id="twager" min="0" max="20" step="1" value="${mw}">
+  <div class="tagree ${ag.agree===ag.n&&ag.n?'all':''}"><b>${ag.agree} of ${ag.n} agree</b><span>Locks when everyone has the same order and wager.</span></div>
+  ${voteRows(R,v=>{const o=v.o?arr(v.o):[];return (o.length===4?'order set':'ordering…')+' · '+(v.w==null?10:v.w)})}
+  ${host?`<button class="btn2" data-tact="locknow" style="width:100%;margin-top:12px">Lock It In Now</button>`:''}</div>`;
+}
+function tDone(R,host){const TS=tState(R),miss=TS.log.filter(x=>!x.ok);
+  return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b style="margin-left:auto"><span class="mode-tag">Team ${esc(T.code)}</span>Final Tally</b></div>
+  <div class="card pop"><div class="total"><span class="big">${TS.score}</span><span class="meta">of ${MAX} possible</span></div>
+  ${TS.log.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">${miss.length?'Study These':'Perfect on Questions'}</h2><ul class="list">${(miss.length?miss:TS.log).map(lineItem).join('')}</ul>`:''}
+  ${host?`<button class="btn" data-tact="again" style="width:100%;margin-top:20px">Play Again, Same Team</button>`:`<p class="meta" style="margin-top:16px">${esc(tName(R,actingHost(R)))} can start another game.</p>`}</div>`}
+/* ---- host engine ---- */
+function consensus(R,ps,s){const V=R.votes||{};if(!ps.length)return null;const vs=ps.map(p=>V[p.id]||{});
+  if(s==='H'){const sig=v=>{const h=v.h?arr(v.h):null;return h&&h.every(x=>x>-1)?JSON.stringify([h,!!v.f]):null};const a=vs.map(sig);return a[0]&&a.every(x=>x===a[0])?{h:arr(vs[0].h),f:!!vs[0].f}:null}
+  if(s==='F'){const sig=v=>{const o=v.o?arr(v.o):[];return o.length===4?JSON.stringify([o,v.w==null?10:v.w]):null};const a=vs.map(sig);return a[0]&&a.every(x=>x===a[0])?{o:arr(vs[0].o),w:vs[0].w==null?10:vs[0].w}:null}
+  const sig=v=>v.s&&v.v?JSON.stringify([v.s,v.v,!!v.f]):null;const a=vs.map(sig);return a[0]&&a.every(x=>x===a[0])?{s:vs[0].s,v:vs[0].v,f:!!vs[0].f}:null}
+function fallback(R,ps,s,TS){const V=R.votes||{},hv=V[actingHost(R)]||{},vs=ps.map(p=>V[p.id]||{});
+  if(s==='H'){const h=[0,1,2,3].map(k=>{const own=hv.h?arr(hv.h)[k]:-1;const p=plural(vs.map(v=>v.h&&arr(v.h)[k]>-1?arr(v.h)[k]:null),own>-1?own:null);return p==null?-1:p});
+    return{h,f:!TS.free[0]&&plural(vs.map(v=>!!v.f),!!hv.f)===true}}
+  if(s==='F'){const full=v=>{const o=v.o?arr(v.o):[];return o.length===4?o:null};const o=plural(vs.map(full),full(hv))||arr(R.game.fo);
+    const w=plural(vs.map(v=>v.w==null?null:v.w),hv.w==null?null:hv.w);return{o,w:w==null?10:w}}
+  const left=leftVals(s,TS);let v=plural(vs.map(x=>left.includes(x.v)?x.v:null),left.includes(hv.v)?hv.v:null);if(!left.includes(v))v=Math.max(...left);
+  return{s:plural(vs.map(x=>x.s||null),hv.s||null),v,f:!TS.free[halfOf(s)]&&plural(vs.map(x=>!!x.f),!!hv.f)===true}}
+function hostCheck(){if(!T||!T.room||!Net)return;const R=T.room;if(R.status!=='playing'||!amHost(R))return;const TS=tState(R);
+  if(TS.phase!=='ask'||R.lock)return;const k=TS.si+'-'+TS.qi;if(T.locking===k)return;
+  const s=FULL[TS.si],ps=tPlayers(R).filter(p=>p.on),c=consensus(R,ps,s);
+  if(c){T.locking=k;return doLock(R,s,TS,c,'agreed')}
+  if(Net.now()>TS.deadline){T.locking=k;doLock(R,s,TS,fallback(R,ps,s,TS),'time')}}
+function doLock(R,s,TS,c,how){const root=tRoot();
+  if(s==='H'){const I=arr(R.game.half.i).map(arr);let right=I.filter((it,k)=>c.h[k]===it[1]).length;let note=`${right} of 4 right`;
+    const fr=TS.free.slice();if(c.f){fr[0]=true;if(right<4){right++;note+=', Free covers one miss'}}
+    const pts=right*3+(right===4?3:0);if(right===4)note+=' · +3 sweep bonus';
+    return Net.update(root,{lock:{h:c.h,f:c.f,pts,note,how},'st/phase':'reveal','st/score':TS.score+pts,'st/free':fr})}
+  if(s==='F'){const ok=c.o.every((v,k)=>v===k);return Net.update(root,{lock:{o:c.o,w:c.w,ok,how},'st/phase':'reveal','st/score':TS.score+(ok?c.w:-c.w)})}
+  const SG=R.sugg||{};const t=c.s&&SG[c.s]?SG[c.s].t:'(no answer)';
+  return Net.update(root,{lock:{t,v:c.v,f:!!c.f,how},'st/phase':'reveal'})}
+const clearQ={sugg:null,votes:null,lock:null};
+/* ---- actions ---- */
+async function teamAct(a,d,el){
+  if(!T)return;const R=T.room,root=tRoot(),me=T.me;
+  if(a==='leave')return teamLeave(true);
+  if(a==='invite'){const l=d.link;try{await navigator.clipboard.writeText(l);toast('Invite link copied')}catch(e){toast(l)}return}
+  if(!R)return;const TS=tState(R),s=FULL[TS.si],V=(R.votes||{})[me]||{};
+  if(a==='start'){const qs=genQs(null),half=pick(HALF),fin=pick(FINAL);
+    return Net.update(root,{status:'playing',game:{qs,half,fin,fo:shuf([0,1,2,3])},st:{si:0,qi:0,phase:'intro',score:0,free:[false,false]},...clearQ})}
+  if(a==='beginround')return Net.update(root,{'st/phase':'ask','st/deadline':Net.now()+TEAM_SECS*1000,...clearQ});
+  if(a==='vs')return Net.update(root+'/votes/'+me,{s:d.id});
+  if(a==='vv')return Net.update(root+'/votes/'+me,{v:+d.v});
+  if(a==='vf')return Net.update(root+'/votes/'+me,{f:!V.f});
+  if(a==='vh'){const h=V.h?arr(V.h).slice():[-1,-1,-1,-1];h[+d.k]=+d.j;return Net.update(root+'/votes/'+me,{h})}
+  if(a==='vo'){const o=V.o?arr(V.o).slice():[];const i=+d.i,p=o.indexOf(i);if(p>-1)o.splice(p,1);else if(o.length<4)o.push(i);return Net.update(root+'/votes/'+me,{o:o.length?o:null})}
+  if(a==='locknow'){if(!amHost(R)||R.lock)return;const ps=tPlayers(R).filter(p=>p.on);T.locking=TS.si+'-'+TS.qi;return doLock(R,s,TS,consensus(R,ps,s)||fallback(R,ps,s,TS),'host')}
+  if(a==='grade'){if(!R.lock||TS.phase!=='reveal')return;const L=R.lock,q=arr(arr(R.game.qs)[s-1])[TS.qi],ok=L.f||d.ok==='1';
+    const rl=TS.rl.concat([{cat:q.cat,q:q.q,a:q.a,v:L.v,ok,free:!!L.f}]),fr=TS.free.slice();if(L.f)fr[halfOf(s)]=true;
+    const up={'st/rl':rl,'st/score':TS.score+(ok?L.v:0),'st/free':fr,...clearQ};
+    if(TS.qi<2){up['st/qi']=TS.qi+1;up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000}else up['st/phase']='recap';
+    return Net.update(root,up)}
+  if(a==='nextround'){const si=TS.si+1,nx=FULL[si];const up={'st/log':TS.log.concat(TS.rl),'st/rl':null,'st/qi':0,'st/si':si,...clearQ};
+    if(nx==='H'||nx==='F'){up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000}else up['st/phase']='intro';return Net.update(root,up)}
+  if(a==='nexthalf')return Net.update(root,{'st/si':TS.si+1,'st/qi':0,'st/phase':'intro',...clearQ});
+  if(a==='finish')return Net.update(root,{status:'done','st/phase':'done'});
+  if(a==='again')return Net.update(root,{status:'lobby',game:null,st:{phase:'lobby'},...clearQ});
+}
+async function teamSuggest(){if(!T||!T.room)return;const inp=document.getElementById('tsugg');const t=(inp&&inp.value||'').trim().slice(0,80);if(!t)return;
+  const SG=T.room.sugg||{},norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');let id=Object.keys(SG).find(k=>norm(SG[k].t)===norm(t));
+  if(!id){id=T.me+Date.now().toString(36);await Net.set(tRoot()+'/sugg/'+id,{t,by:T.me})}
+  T.draft='';if(inp)inp.value='';await Net.update(tRoot()+'/votes/'+T.me,{s:id})}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-tact]');if(!b||b.disabled)return;teamAct(b.dataset.tact,b.dataset,b)});
+app.addEventListener('submit',e=>{if(e.target.id==='tform'){e.preventDefault();teamSubmit(e.target)}if(e.target.id==='taddform'){e.preventDefault();teamSuggest()}
+  if(e.target.id==='tjoinrow'){e.preventDefault();const c=(e.target.querySelector('input').value||'').trim().toUpperCase();teamForm('join',c)}});
+app.addEventListener('input',e=>{if(!T)return;if(e.target.id==='tsugg')T.draft=e.target.value;
+  if(e.target.id==='twager'){T.drag=true;const v=document.getElementById('twv');if(v)v.textContent=e.target.value}});
+app.addEventListener('change',e=>{if(T&&e.target.id==='twager'){T.drag=false;Net.update(tRoot()+'/votes/'+T.me,{w:+e.target.value})}});
+
 app.addEventListener('input',e=>{
   if(e.target.id==='guess'&&G)G.guess=e.target.value;
   if(e.target.id==='wager'&&G){G.wager=+e.target.value;$('#wv').textContent=G.wager}
@@ -825,6 +1151,8 @@ app.addEventListener('click',e=>{
   const a=b.dataset.act,d=b.dataset;
   if(a==='home')return home();
   if(a==='launch')return launch();
+  if(a==='lobby')return teamForm('create');
+  if(a==='rejoin')return teamRejoin(d.code);
   if(a==='stats'){window.scrollTo(0,0);return statsPage(false)}
   if(a==='clearask')return statsPage(true);
   if(a==='clearyes'){stats={};seen={};games=[];save();toast('History cleared');return statsPage(false)}
@@ -863,7 +1191,7 @@ app.addEventListener('click',e=>{
   if(a==='oclear'){G.ord=[];return show()}
   if(a==='fsub'){G.fok=G.ord.every((v,k)=>v===k);G.score+=G.fok?G.wager:-G.wager;G.fdone=true;return show()}
 });
-home();
+{const jp=new URLSearchParams(location.search).get('join');if(jp&&/^[A-Za-z]{4}$/.test(jp)){page='game';teamForm('join',jp.toUpperCase())}else home()}
 }
 </script>
 </body>
