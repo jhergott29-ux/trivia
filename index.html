@@ -155,6 +155,13 @@ body[data-mode=replay]{--bg:light-dark(#3a281b,#1d140d);--on:#f6ece2;--onm:#d9c2
 .pickbar .btn2{background:#ffffff14;color:#fff}
 main:has(.pickbar){padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .srow.weak{box-shadow:inset 4px 0 0 #ffd23f;padding-left:10px}.srow.weak .sbar i{background:#ffd23f}
+.rph{display:flex;flex-direction:column;gap:4px;width:100%;color:var(--ink)}
+.sheet .foot .rph,.nightcard .rph{color:inherit}
+.rphtop{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.rphtop b{font:400 30px/1 Anton,sans-serif;color:var(--acc)}
+.rph input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
+.rphticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:0 6px;margin-top:-6px}
+.rph small{font-size:13px;color:var(--mut)}
+.cell.off{opacity:.28}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -640,7 +647,17 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 5 · build 7';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 6 · build 8';
+const stagesFor=n=>{n=Math.max(1,Math.min(3,+n||3));const a=[];for(let i=1;i<=n;i++)a.push(i);a.push('H');for(let i=4;i<4+n;i++)a.push(i);a.push('F');return a};
+const maxFor=n=>{n=Math.max(1,Math.min(3,+n||3));return 12*n+15+21*n+20};
+const rno=x=>{const st=(T&&T.room&&T.room.status==='playing')?tStages(T.room):(G&&G.stages?G.stages:FULL);const i=st.filter(v=>typeof v==='number').indexOf(x);return i<0?x:i+1};
+const nextLabel=(stages,si)=>{const nx=stages[si+1];return nx==='H'?'On to Halftime':nx==='F'?'On to the Final':'Next Round'};
+let rph=3;try{rph=Math.max(1,Math.min(3,+(localStorage.getItem('trv-rph')||3)))}catch(e){}
+const saveRph=n=>{rph=n;try{localStorage.setItem('trv-rph',String(n))}catch(e){}};
+const rphSlider=(id,val,dis)=>`<div class="rph"><div class="rphtop"><span>Rounds per half</span><b id="${id}v">${val}</b></div>
+  <input type="range" id="${id}" min="1" max="3" step="1" value="${val}" ${dis?'disabled':''} aria-label="Rounds per half">
+  <div class="rphticks"><span>1</span><span>2</span><span>3</span></div>
+  <small id="${id}m">${val*3*2} questions + halftime + final · ${maxFor(val)} pts max</small></div>`;
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -664,7 +681,7 @@ function home(){
 }
 function statLine(){
   const rows=catRows(),t=rows.reduce((a,r)=>({c:a.c+r.c,n:a.n+r.n}),{c:0,n:0});
-  const best=games.length?Math.max(...games.map(g=>g.s)):null;
+  const fg=games.filter(g=>!g.m||g.m===MAX),best=fg.length?Math.max(...fg.map(g=>g.s)):null;
   const bits=[];if(t.n)bits.push(Math.round(100*t.c/t.n)+'% right');if(best!==null)bits.push('High score '+best);
   return bits.length?bits.join(' · '):'Weak spots, high score and accuracy';
 }
@@ -683,6 +700,7 @@ const pageHead=(t,sub)=>`<header class="phead"><h1>${t}</h1>${sub?`<p class="led
 function replayPage(){
   page='replay';document.body.dataset.mode='replay';window.scrollTo(0,0);setTabs('replay');
   app.innerHTML=pageHead('Replay','Real Pub 819 nights. Play a full solo game with the same mix of categories, halftime and final.')+`<section class="pop">
+  <div class="nightcard" style="border-left-color:transparent">${rphSlider('rphR',rph)}</div>
   ${NIGHTS.slice().reverse().map(n=>{const k=NIGHTS.indexOf(n);return `<div class="nightcard"><div class="nh"><b>${esc(n.d)}</b><span class="meta">${n.cats.length} categories</span></div>
     <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
     <p class="meta" style="margin:0 0 14px">Halftime: ${esc(n.half)}<br>Final: ${esc(n.fin)}</p>
@@ -715,12 +733,13 @@ function gamePage(){
   const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
   app.innerHTML=pageHead('Practice','A full solo game scored like trivia night, or drill just the halftime or final.')+`<section class="pg pop" id="p-game">
     <div class="sheet pop">
-      ${cell('R1','2·4·6')}${cell('R2','2·4·6')}${cell('R3','2·4·6')}${cell('Half','4×3 +3','hl')}
-      ${cell('R4','5·7·9')}${cell('R5','5·7·9')}${cell('R6','5·7·9')}${cell('Final','±20','hl')}
+      ${cell('R1','2·4·6')}${cell('R2','2·4·6',rph<2?'off':'')}${cell('R3','2·4·6',rph<3?'off':'')}${cell('Half','4×3 +3','hl')}
+      ${cell('R4','5·7·9')}${cell('R5','5·7·9',rph<2?'off':'')}${cell('R6','5·7·9',rph<3?'off':'')}${cell('Final','±20','hl')}
       <div class="foot">
         <label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on my weak spots</label>
         <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>
         <label class="tog"><input type="checkbox" id="strict" ${strict?'checked':''}> No Googling: leaving the app marks it wrong</label>
+        ${rphSlider('rphP',rph)}
         <button class="btn" data-act="start" style="width:100%">Play a Solo Game</button>
       </div>
     </div>
@@ -751,14 +770,14 @@ function statsPage(confirmClear){
   page='stats';document.body.dataset.mode='home';setTabs('stats');
   const rows=catRows(),tot=rows.reduce((a,r)=>({c:a.c+r.c,n:a.n+r.n}),{c:0,n:0});
   const pctAll=tot.n?Math.round(100*tot.c/tot.n):null,weak=myWeak(),strong=rows.filter(r=>r.n>=3&&!weak.some(w=>w.k===r.k)).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3);
-  const best=games.length?Math.max(...games.map(g=>g.s)):null,avg=games.length?Math.round(games.reduce((a,g)=>a+g.s,0)/games.length):null;
+  const fullG=games.filter(g=>!g.m||g.m===MAX),best=fullG.length?Math.max(...fullG.map(g=>g.s)):null,avg=fullG.length?Math.round(fullG.reduce((a,g)=>a+g.s,0)/fullG.length):null;
   const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   const srow=r=>`<div class="srow ${WEAK.includes(r.k)?'weak':''}"><b>${esc(r.k)}</b><div class="sbar"><i style="width:${r.p}%"></i></div><span>${r.p}%<small>${r.c}/${r.n}</small></span></div>`;
   app.innerHTML=pageHead('Your Stats','How you’re doing. Saved on this phone only.')+`
   <div class="tiles pop">
     <div class="tile"><span>Right Overall</span><b>${pctAll===null?'—':pctAll+'%'}</b><small>${tot.n?`${tot.c} right · ${tot.n-tot.c} wrong`:'No answers yet'}</small></div>
-    <div class="tile hi"><span>High Score</span><b>${best===null?'—':best}</b><small>${best===null?'Finish a full game':`of ${MAX} · ${games.length} game${games.length>1?'s':''}`}</small></div>
-    <div class="tile"><span>Average Game</span><b>${avg===null?'—':avg}</b><small>${games.length?`last: ${games[games.length-1].s}`:'—'}</small></div>
+    <div class="tile hi"><span>High Score</span><b>${best===null?'—':best}</b><small>${best===null?'Finish a full game':`of ${MAX} · ${fullG.length} full game${fullG.length>1?'s':''}`}</small></div>
+    <div class="tile"><span>Average Game</span><b>${avg===null?'—':avg}</b><small>${fullG.length?`last: ${fullG[fullG.length-1].s}`:'—'}</small></div>
   </div>
   ${tot.n?`<div class="split"><i style="width:${pctAll}%"></i></div>`:''}
   <div class="card" style="margin-top:18px">
@@ -773,7 +792,7 @@ function statsPage(confirmClear){
       :'<p class="meta">Answer at least 3 questions in a category and it’ll show up here.</p>'}
   </div>
   ${strong.length?`<div class="card" style="margin-top:14px"><h3>Your Best Categories</h3>${strong.map(srow).join('')}</div>`:''}
-  ${games.length?`<div class="card" style="margin-top:14px"><h3>Recent Games</h3><ul class="glist">${games.slice(-6).reverse().map(g=>`<li><span>${day(g.t)}</span><b>${g.s}${g.s===best?' <em>best</em>':''}</b></li>`).join('')}</ul></div>`:''}
+  ${games.length?`<div class="card" style="margin-top:14px"><h3>Recent Games</h3><ul class="glist">${games.slice(-6).reverse().map(g=>`<li><span>${day(g.t)}${g.m&&g.m!==MAX?` · ${(g.m-35)/33} round${g.m===68?'':'s'}/half`:''}</span><b>${g.s}${g.m&&g.m!==MAX?`<small style="color:var(--mut);font-weight:400">/${g.m}</small>`:''}${g.s===best&&(!g.m||g.m===MAX)?' <em>best</em>':''}</b></li>`).join('')}</ul></div>`:''}
   ${rows.length?`<details class="card" style="margin-top:14px;padding:4px 18px"><summary style="color:var(--ink)">Every Category (${rows.length})</summary>${rows.sort((a,b)=>(WEAK.includes(b.k)-WEAK.includes(a.k))||a.k.localeCompare(b.k)).map(srow).join('')}</details>`:''}
   <div style="margin-top:24px">${confirmClear
     ?`<div class="card"><p style="margin:0 0 12px;font-weight:600">Erase your accuracy, high score and seen-question history on this phone?</p><div class="row"><button class="nob" data-act="clearyes">Yes, Clear It</button><button class="btn2" data-act="stats" style="flex:1">Cancel</button></div></div>`
@@ -825,7 +844,7 @@ function newGame(stages,nk){
 const st=()=>G.stages[G.si];
 const halfOf=s=>(s==='H'||s<=3)?0:1;
 function top(){
-  const s=st(),lab=s==='H'?'Halftime':s==='F'?'Final Question':`Round ${s} · ${s<=3?'First':'Second'} Half`;
+  const s=st(),lab=s==='H'?'Halftime':s==='F'?'Final Question':`Round ${rno(s)} · ${s<=3?'First':'Second'} Half`;
   return `<div class="bar"><button class="ghost" data-act="home">Quit</button><b><span class="mode-tag">Game</span>${lab}</b><div class="score"><b>${G.score}</b> pts</div></div>
   ${G.stages.length>1?`<div class="dots">${G.stages.map((_,i)=>`<i class="${i<G.si?'done':i===G.si?'on':''}"></i>`).join('')}</div>`:''}`;
 }
@@ -840,10 +859,10 @@ function show(){
   const h=halfOf(s),R=G.qs[s-1],q=R[G.qi],used=G.rl.map(x=>x.v),left=VALS[h].filter(v=>!used.includes(v));
   if(G.phase==='intro'){
     app.innerHTML=top()+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
-    <p class="q" style="margin-bottom:10px">Round ${s}: Plan Your ${VALS[h].join(', ')}</p>
+    <p class="q" style="margin-bottom:10px">Round ${rno(s)}: Plan Your ${VALS[h].join(', ')}</p>
     <ul class="list" style="margin-bottom:18px">${R.map((x,k)=>{const p=pct(x.cat);return `<li><span class="mark">${k+1}</span><div><b>${esc(x.cat)}</b>${WEAK.includes(x.cat)?' <span class="meta">· weak spot</span>':''}</div><span class="meta">${p!==null?p+'% right':''}</span></li>`}).join('')}</ul>
     <p class="meta" style="margin:0 0 16px">Free this half: ${G.free[h]?'used':'still available'}</p>
-    <button class="btn" data-act="begin">Start Round ${s}</button></div>`;
+    <button class="btn" data-act="begin">Start Round ${rno(s)}</button></div>`;
     return;
   }
   const later=R.slice(G.qi+1).map(x=>x.cat);
@@ -870,9 +889,9 @@ function show(){
 }
 function recap(s){
   const pts=G.rl.reduce((t,x)=>t+(x.ok?x.v:0),0);
-  app.innerHTML=top()+`<div class="card pop"><span class="tag">Round ${s} Done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
+  app.innerHTML=top()+`<div class="card pop"><span class="tag">Round ${rno(s)} Done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
   <ul class="list" style="margin:14px 0 20px">${G.rl.map(lineItem).join('')}</ul>
-  <button class="btn" data-act="nextround">${s===3?'On to Halftime':s===6?'On to the Final':'Next Round'}</button></div>`;
+  <button class="btn" data-act="nextround">${nextLabel(G.stages,G.si)}</button></div>`;
 }
 const lineItem=x=>`<li><span class="mark ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}<div class="meta">${esc(x.a)}${x.free?' · Free':''}</div></div><span class="pts ${x.ok?'ok':'no'}">${x.ok?'+'+x.v:'0'}</span></li>`;
 
@@ -902,11 +921,12 @@ function finale(){
 }
 function results(){
   const miss=G.log.filter(x=>!x.ok),full=G.stages.length>1;
-  const txt=`Pub 819 trivia practice: ${G.score}${full?'/'+MAX:''} pts.`+(miss.length?` Missed: ${miss.map(x=>x.cat).join(', ')}.`:'');
+  const gmax=maxFor((G.stages.length-2)/2);
+  const txt=`Pub 819 trivia practice: ${G.score}${full?'/'+gmax:''} pts.`+(miss.length?` Missed: ${miss.map(x=>x.cat).join(', ')}.`:'');
   G.share=txt;
-  if(full&&!G.saved){G.saved=true;const prev=games.length?Math.max(...games.map(g=>g.s)):null;games.push({s:G.score,t:Date.now()});games=games.slice(-100);save();G.newBest=prev===null||G.score>prev}
+  if(full&&!G.saved){G.saved=true;const fullG=games.filter(g=>!g.m||g.m===MAX),prev=fullG.length?Math.max(...fullG.map(g=>g.s)):null;games.push({s:G.score,t:Date.now(),m:gmax});games=games.slice(-100);save();G.newBest=gmax===MAX&&(prev===null||G.score>prev)}
   app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">Home</button><b>Final Tally</b><span></span></div>
-  <div class="card pop"><div class="total"><span class="big">${G.score}</span><span class="meta">${full?`of ${MAX} possible`:'points'}</span></div>
+  <div class="card pop"><div class="total"><span class="big">${G.score}</span><span class="meta">${full?`of ${gmax} possible`:'points'}</span></div>
   ${full&&G.newBest?'<p class="newbest">New High Score!</p>':''}
   ${full?`<p class="meta">Free first half: ${G.free[0]?'used':'unused'} · second half: ${G.free[1]?'used':'unused'}</p>`:''}
   ${G.log.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">${miss.length?'Study These':'Perfect on Questions'}</h2><ul class="list">${(miss.length?miss:G.log).map(lineItem).join('')}</ul>`:''}
@@ -1004,6 +1024,8 @@ function mockNet(){
 }
 /* ---- helpers ---- */
 const tRoot=()=>'rooms/'+T.code;
+const tStages=R=>stagesFor(R&&R.rph||3);
+const tMax=R=>maxFor(R&&R.rph||3);
 function tPlayers(R){const P=R.players||{},on=R.online||{};return Object.keys(P).map(id=>({id,name:P[id].name||'?',t:P[id].t||0,on:!!on[id]})).sort((a,b)=>a.t-b.t)}
 function actingHost(R){const ps=tPlayers(R);if(ps.find(p=>p.id===R.host&&p.on))return R.host;const o=ps.find(p=>p.on);return o?o.id:R.host}
 const amHost=R=>actingHost(R)===T.me;
@@ -1050,7 +1072,7 @@ async function teamSubmit(form){
     await netInit();const me=myId();let code;
     if(kind==='create'){
       const L='ABCDEFGHJKLMNPQRSTUVWXYZ';for(let i=0;i<20;i++){code=Array.from({length:4},()=>L[Math.random()*L.length|0]).join('');if(!(await Net.get('rooms/'+code)))break}
-      await Net.set('rooms/'+code,{host:me,created:Net.now(),status:'lobby',players:{[me]:{name,t:Net.now()}},st:{phase:'lobby'},strict,mode:form.dataset.mode==='versus'?'versus':'together'});
+      await Net.set('rooms/'+code,{host:me,created:Net.now(),status:'lobby',players:{[me]:{name,t:Net.now()}},st:{phase:'lobby'},strict,rph,mode:form.dataset.mode==='versus'?'versus':'together'});
     }else{
       code=(form.querySelector('#tcode').value||'').trim().toUpperCase();
       if(!/^[A-Z]{4}$/.test(code)){err.textContent='Lobby codes are 4 letters.';btn.disabled=false;return}
@@ -1079,7 +1101,7 @@ function tickClock(){const el=document.getElementById('tclock');if(!el||!T.room)
   const ms=Math.max(0,TS.deadline-Net.now()),s=Math.ceil(ms/1000);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   el.classList.toggle('low',s<=60);el.classList.toggle('urgent',s<=10&&s>0);const w=el.parentElement;if(w)w.classList.toggle('low',s<=60);const b=document.getElementById('tclockbar');if(b)b.style.width=(100*ms/(TEAM_SECS*1000))+'%'}
 function tBar(R,label){const TS=tState(R);return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b><span class="mode-tag">Team ${esc(T.code)}</span>${label}</b><div class="score"><b>${TS.score}</b> pts</div></div>
-  <div class="dots">${FULL.map((_,i)=>`<i class="${i<TS.si?'done':i===TS.si?'on':''}"></i>`).join('')}</div>`}
+  <div class="dots">${tStages(R).map((_,i)=>`<i class="${i<TS.si?'done':i===TS.si?'on':''}"></i>`).join('')}</div>`}
 function tClock(){return `<div class="tclockwrap"><span id="tclock">3:00</span><div class="tclockbar"><i id="tclockbar"></i></div></div>`}
 function teamRender(){
   const R=T.room,TS=tState(R),host=amHost(R),key=R.status+TS.si+'-'+TS.qi+TS.phase;
@@ -1089,9 +1111,9 @@ function teamRender(){
   document.body.dataset.mode='party';setTabs(null);
   if(R.status==='lobby')app.innerHTML=tLobby(R,host);
   else if(R.status==='done'||TS.phase==='done')app.innerHTML=R.mode==='versus'?vDone(R,host):tDone(R,host);
-  else if(R.mode==='versus'){const s=FULL[TS.si];
+  else if(R.mode==='versus'){const s=tStages(R)[TS.si];
     app.innerHTML=TS.phase==='intro'?vIntro(R,host,s):s==='H'?vHalf(R,host):s==='F'?vFinal(R,host):vQuestion(R,host,s)}
-  else{const s=FULL[TS.si];
+  else{const s=tStages(R)[TS.si];
     app.innerHTML=TS.phase==='intro'?tIntro(R,host,s):TS.phase==='recap'?tRecap(R,host,s):s==='H'?tHalf(R,host):s==='F'?tFinal(R,host):tQuestion(R,host,s)}
   const inp=document.getElementById('tsugg');if(inp){inp.value=T.draft;if(hadFocus&&fid==='tsugg'){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
   const vi=document.getElementById('vans');if(vi){vi.value=T.vdraft!=null?T.vdraft:((R.ans||{})[T.me]||{}).t||'';if(hadFocus&&fid==='vans'){vi.focus();vi.setSelectionRange(vi.value.length,vi.value.length)}}
@@ -1105,6 +1127,7 @@ function tLobby(R,host){
     <button class="btn2" data-tact="invite" data-link="${esc(link)}" style="width:100%">Copy Invite Link</button></div>
   <div class="card" style="margin-top:14px"><h3>Team (${ps.filter(p=>p.on).length} here)</h3>
     <ul class="tplayers">${ps.map(p=>`<li><i class="dot ${p.on?'on':''}"></i><b>${esc(p.name)}</b>${p.id===h?'<em>Host</em>':''}${p.id===T.me?'<small>you</small>':''}</li>`).join('')}</ul></div>
+  <div class="card" style="margin-top:14px">${rphSlider('trph',R.rph||3,!host)}</div>
   <div class="card" style="margin-top:14px"><label class="tog" style="color:var(--ink)"><input type="checkbox" id="tstrict" ${R.strict!==false?'checked':''} ${host?'':'disabled'}> No Googling: leaving the app marks that answer wrong</label>${host?'':'<p class="meta" style="margin:4px 0 0">The host sets this.</p>'}</div>
   <div style="margin-top:16px">${host?`<button class="btn" data-tact="start" style="width:100%">Start Game</button>
     <p class="meta" style="color:var(--onm);margin:10px 0 0">${R.mode==='versus'?'Everyone answers on their own phone: 3 minutes per question, then you mark answers and the standings update.':'Everyone answers together: 3 minutes per question, and it locks once you all agree. If time runs out, the most popular pick wins and you break ties.'}</p>`
@@ -1112,11 +1135,11 @@ function tLobby(R,host){
 }
 function tIntro(R,host,s){
   const TS=tState(R),Rd=arr(arr(R.game.qs)[s-1]),h=halfOf(s);
-  return tBar(R,`Round ${s}`)+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
-  <p class="q" style="margin-bottom:10px">Round ${s}: Plan Your ${VALS[h].join(', ')}</p>
+  return tBar(R,`Round ${rno(s)}`)+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
+  <p class="q" style="margin-bottom:10px">Round ${rno(s)}: Plan Your ${VALS[h].join(', ')}</p>
   <ul class="list" style="margin-bottom:18px">${Rd.map((x,k)=>`<li><span class="mark">${k+1}</span><div><b>${esc(x.cat)}</b></div><span></span></li>`).join('')}</ul>
   <p class="meta" style="margin:0 0 16px">Team Free this half: ${TS.free[h]?'used':'still available'}</p>
-  ${host?`<button class="btn" data-tact="beginround" style="width:100%">Start Round ${s}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to start the round…</p>`}</div>`;
+  ${host?`<button class="btn" data-tact="beginround" style="width:100%">Start Round ${rno(s)}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to start the round…</p>`}</div>`;
 }
 function voteRows(R,fmt){const ps=tPlayers(R).filter(p=>p.on),V=R.votes||{};
   return `<ul class="tvotes">${ps.map(p=>`<li><b>${esc(p.name)}</b><span>${fmt(V[p.id]||{})}</span></li>`).join('')}</ul>`}
@@ -1128,7 +1151,7 @@ function tQuestion(R,host,s){
   const TS=tState(R),h=halfOf(s),q=arr(arr(R.game.qs)[s-1])[TS.qi],left=leftVals(s,TS),freeOK=!TS.free[h],V=R.votes||{},mine=V[T.me]||{},SG=R.sugg||{};
   const ps=tPlayers(R).filter(p=>p.on);
   if(TS.phase==='reveal'&&R.lock){const L=R.lock;
-    return tBar(R,`Round ${s} · Q${TS.qi+1}`)+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· for ${L.v} pts${L.f?' · Free':''}</span>
+    return tBar(R,`Round ${rno(s)} · Q${TS.qi+1}`)+`<div class="card pop"><span class="tag">${esc(q.cat)}</span> <span class="meta">· for ${L.v} pts${L.f?' · Free':''}</span>
     <p class="q">${esc(q.q)}</p>
     <p class="meta" style="margin:-6px 0 10px">Team answer: <b>${esc(L.t)}</b> <span class="how">${L.how==='agreed'?'everyone agreed':L.how==='host'?'host locked it':'time ran out'}</span></p>
     <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
@@ -1139,7 +1162,7 @@ function tQuestion(R,host,s){
   const sl=Object.keys(SG).map(id=>({id,t:SG[id].t,by:SG[id].by,n:ps.filter(p=>(V[p.id]||{}).s===id).length})).sort((a,b)=>b.n-a.n||a.id.localeCompare(b.id));
   const vc=v=>ps.filter(p=>(V[p.id]||{}).v===v).length,fc=ps.filter(p=>(V[p.id]||{}).f).length;
   const ag=agreeCount(R,v=>v.s&&v.v?v.s+'|'+v.v+'|'+!!v.f:'');
-  return tBar(R,`Round ${s} · Q${TS.qi+1}`)+tClock()+`<div class="card pop">${leftBox(R,'this one counts as wrong')}<span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${TS.qi+1} of 3</span>
+  return tBar(R,`Round ${rno(s)} · Q${TS.qi+1}`)+tClock()+`<div class="card pop">${leftBox(R,'this one counts as wrong')}<span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${TS.qi+1} of 3</span>
   <p class="q">${esc(q.q)}</p>
   <label class="l">Team Answers — Tap the One You Back</label>
   <div class="tsugs">${sl.length?sl.map(x=>`<button class="tsug ${mine.s===x.id?'on':''}" data-tact="vs" data-id="${esc(x.id)}"><span>${esc(x.t)}</span><em>${x.n}</em></button>`).join(''):'<p class="meta" style="margin:0">No answers yet. Suggest one below.</p>'}</div>
@@ -1152,9 +1175,9 @@ function tQuestion(R,host,s){
   ${host?`<button class="btn2" data-tact="locknow" style="width:100%;margin-top:12px">Lock It In Now</button>`:''}</div>`;
 }
 function tRecap(R,host,s){const TS=tState(R),pts=TS.rl.reduce((t,x)=>t+(x.ok?x.v:0),0);
-  return tBar(R,`Round ${s}`)+`<div class="card pop"><span class="tag">Round ${s} Done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
+  return tBar(R,`Round ${rno(s)}`)+`<div class="card pop"><span class="tag">Round ${rno(s)} Done</span><div class="total"><span class="big">+${pts}</span><span class="meta">of ${VALS[halfOf(s)].reduce((a,b)=>a+b)} possible</span></div>
   <ul class="list" style="margin:14px 0 20px">${TS.rl.map(lineItem).join('')}</ul>
-  ${host?`<button class="btn" data-tact="nextround" style="width:100%">${s===3?'On to Halftime':s===6?'On to the Final':'Next Round'}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
+  ${host?`<button class="btn" data-tact="nextround" style="width:100%">${nextLabel(tStages(R),TS.si)}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
 function tHalf(R,host){
   const TS=tState(R),H=R.game.half,O=arr(H.o),I=arr(H.i).map(arr),V=R.votes||{},mine=V[T.me]||{},mh=mine.h?arr(mine.h):[-1,-1,-1,-1],ps=tPlayers(R).filter(p=>p.on),freeOK=!TS.free[0];
   if(TS.phase==='reveal'&&R.lock){const L=R.lock,lh=arr(L.h);
@@ -1190,7 +1213,7 @@ function tFinal(R,host){
 }
 function tDone(R,host){const TS=tState(R),miss=TS.log.filter(x=>!x.ok);
   return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b style="margin-left:auto"><span class="mode-tag">Team ${esc(T.code)}</span>Final Tally</b></div>
-  <div class="card pop"><div class="total"><span class="big">${TS.score}</span><span class="meta">of ${MAX} possible</span></div>
+  <div class="card pop"><div class="total"><span class="big">${TS.score}</span><span class="meta">of ${tMax(R)} possible</span></div>
   ${TS.log.length?`<h2 style="color:var(--ink);font-size:24px;margin:18px 0 6px">${miss.length?'Study These':'Perfect on Questions'}</h2><ul class="list">${(miss.length?miss:TS.log).map(lineItem).join('')}</ul>`:''}
   ${host?`<button class="btn" data-tact="again" style="width:100%;margin-top:20px">Play Again, Same Team</button>`:`<p class="meta" style="margin-top:16px">${esc(tName(R,actingHost(R)))} can start another game.</p>`}</div>`}
 /* ---- host engine ---- */
@@ -1207,7 +1230,7 @@ function fallback(R,ps,s,TS){const V=R.votes||{},hv=V[actingHost(R)]||{},vs=ps.m
   return{s:plural(vs.map(x=>x.s||null),hv.s||null),v,f:!TS.free[halfOf(s)]&&plural(vs.map(x=>!!x.f),!!hv.f)===true}}
 function hostCheck(){if(!T||!T.room||!Net)return;const R=T.room;if(R.mode==='versus')return vHostCheck();if(R.status!=='playing'||!amHost(R))return;const TS=tState(R);
   if(TS.phase!=='ask'||R.lock)return;const k=TS.si+'-'+TS.qi;if(T.locking===k)return;
-  const s=FULL[TS.si],ps=tPlayers(R).filter(p=>p.on),c=consensus(R,ps,s);
+  const s=tStages(R)[TS.si],ps=tPlayers(R).filter(p=>p.on),c=consensus(R,ps,s);
   if(c){T.locking=k;return doLock(R,s,TS,c,'agreed')}
   if(Net.now()>TS.deadline){T.locking=k;doLock(R,s,TS,fallback(R,ps,s,TS),'time')}}
 function doLock(R,s,TS,c,how){const root=tRoot(),gone=R.strict?Object.keys(R.left||{}):[];
@@ -1224,7 +1247,7 @@ async function teamAct(a,d,el){
   if(!T)return;const R=T.room,root=tRoot(),me=T.me;
   if(a==='leave')return teamLeave(true);
   if(a==='invite'){const l=d.link;try{await navigator.clipboard.writeText(l);toast('Invite link copied')}catch(e){toast(l)}return}
-  if(!R)return;const TS=tState(R),s=FULL[TS.si],V=(R.votes||{})[me]||{};
+  if(!R)return;const TS=tState(R),s=tStages(R)[TS.si],V=(R.votes||{})[me]||{};
   if(a==='start'){const qs=genQs(null),half=pick(HALF),fin=pick(FINAL);
     return Net.update(root,{strict:R.strict!==false,...vClear,ps:null,left:null,status:'playing',game:{qs,half,fin,fo:shuf([0,1,2,3])},st:{si:0,qi:0,phase:'intro',score:0,free:[false,false]},...clearQ})}
   if(a==='beginround')return Net.update(root,{'st/phase':'ask','st/deadline':Net.now()+TEAM_SECS*1000,...clearQ,...vClear});
@@ -1240,7 +1263,7 @@ async function teamAct(a,d,el){
     const up={'st/rl':rl,'st/score':TS.score+(ok?L.v:0),'st/free':fr,...clearQ};
     if(TS.qi<2){up['st/qi']=TS.qi+1;up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000}else up['st/phase']='recap';
     return Net.update(root,up)}
-  if(a==='nextround'){const si=TS.si+1,nx=FULL[si];const up={'st/log':TS.log.concat(TS.rl),'st/rl':null,'st/qi':0,'st/si':si,...clearQ};
+  if(a==='nextround'){const si=TS.si+1,nx=tStages(R)[si];const up={'st/log':TS.log.concat(TS.rl),'st/rl':null,'st/qi':0,'st/si':si,...clearQ};
     if(nx==='H'||nx==='F'){up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000}else up['st/phase']='intro';return Net.update(root,up)}
   if(a==='nexthalf')return Net.update(root,{'st/si':TS.si+1,'st/qi':0,'st/phase':'intro',...clearQ});
   if(a==='finish')return Net.update(root,{status:'done','st/phase':'done'});
@@ -1260,7 +1283,7 @@ function autoMatch(given,real){const g=norm2(given);if(g.length<2)return false;
   const parts=[String(real)].concat(String(real).split(/\s*(?:\(|\)|—|;|,|\/|\bor\b|\band\b)\s*/)).map(norm2).filter(x=>x.length>1);
   return parts.some(p=>p===g||(g.length>=4&&p.includes(g))||(p.length>=4&&g.includes(p)))}
 function vBar(R,label){const TS=tState(R),me=vPS(R,T.me);return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b><span class="mode-tag">Vs ${esc(T.code)}</span>${label}</b><div class="score"><b>${me.score}</b> pts</div></div>
-  <div class="dots">${FULL.map((_,i)=>`<i class="${i<TS.si?'done':i===TS.si?'on':''}"></i>`).join('')}</div>`}
+  <div class="dots">${tStages(R).map((_,i)=>`<i class="${i<TS.si?'done':i===TS.si?'on':''}"></i>`).join('')}</div>`}
 function vTable(R,res){const st=vStand(R);return `<ol class="board">${st.map((p,i)=>{const r=res&&res[p.id];
   return `<li class="${p.id===T.me?'me':''}"><span class="rk">${i+1}</span><b>${esc(p.name)}${p.id===T.me?' <small>you</small>':''}</b>${r?`<em class="${r.pts>0?'up':r.pts<0?'down':''}">${r.pts>0?'+':''}${r.pts}</em>`:'<em></em>'}<span class="sc">${p.score}</span></li>`}).join('')}</ol>`}
 function vLocked(R){const ps=tPlayers(R).filter(p=>p.on),A=R.ans||{};const n=ps.filter(p=>(A[p.id]||{}).lk).length;
@@ -1270,14 +1293,14 @@ function vLeftBox(R,what){const ids=Object.keys(R.left||{});if(!R.strict||!ids.l
   const mine=ids.includes(T.me),others=ids.filter(x=>x!==T.me);
   return (mine?`<div class="leftwarn">You left the app — ${what}.</div>`:'')+(others.length?`<div class="leftwarn">${leftNames(R,others)} left the app.</div>`:'')}
 function vIntro(R,host,s){const P=vPS(R,T.me),h=halfOf(s),Rd=arr(arr(R.game.qs)[s-1]);
-  return vBar(R,`Round ${s}`)+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
-  <p class="q" style="margin-bottom:10px">Round ${s}: Plan Your ${VALS[h].join(', ')}</p>
+  return vBar(R,`Round ${rno(s)}`)+`<div class="card pop"><span class="tag">Tonight’s Categories</span>
+  <p class="q" style="margin-bottom:10px">Round ${rno(s)}: Plan Your ${VALS[h].join(', ')}</p>
   <ul class="list" style="margin-bottom:14px">${Rd.map((x,k)=>`<li><span class="mark">${k+1}</span><div><b>${esc(x.cat)}</b></div><span></span></li>`).join('')}</ul>
   <p class="meta" style="margin:0 0 14px">Your Free this half: ${P.free[h]?'used':'still available'}</p>
-  ${host?`<button class="btn" data-tact="beginround" style="width:100%">Start Round ${s}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to start the round…</p>`}</div>
+  ${host?`<button class="btn" data-tact="beginround" style="width:100%">Start Round ${rno(s)}</button>`:`<p class="meta">Waiting for ${esc(tName(R,actingHost(R)))} to start the round…</p>`}</div>
   <div class="card" style="margin-top:14px"><h3>Standings</h3>${vTable(R)}</div>`}
 function vQuestion(R,host,s){
-  const TS=tState(R),h=halfOf(s),q=arr(arr(R.game.qs)[s-1])[TS.qi],A=R.ans||{},a=A[T.me]||{},P=vPS(R,T.me),left=vLeftVals(R,T.me,s),freeOK=!P.free[h],lab=`Round ${s} · Q${TS.qi+1}`;
+  const TS=tState(R),h=halfOf(s),q=arr(arr(R.game.qs)[s-1])[TS.qi],A=R.ans||{},a=A[T.me]||{},P=vPS(R,T.me),left=vLeftVals(R,T.me,s),freeOK=!P.free[h],lab=`Round ${rno(s)} · Q${TS.qi+1}`;
   if(TS.phase==='mark'){const M=R.marks||{},ids=Object.keys(M);
     return vBar(R,lab)+`<div class="card pop"><span class="tag">${esc(q.cat)}</span><p class="q">${esc(q.q)}</p>
     <div class="ans"><span class="meta">Answer</span><div class="big">${esc(q.a)}</div>${q.n?`<div class="meta">${esc(q.n)}</div>`:''}</div>
@@ -1291,7 +1314,7 @@ function vQuestion(R,host,s){
     <p class="meta" style="margin:-6px 0 12px">Answer: <b>${esc(q.a)}</b></p>
     ${r?`<div class="ans"><span class="meta">You said ${r.t?esc(r.t):'nothing'} for ${r.v}${r.f?' · Free':''}</span><div class="big ${r.ok?'ok':'no'}">${r.ok?'+'+r.pts:'0'}</div></div>`:''}
     <h3 style="margin:16px 0 6px">Standings</h3>${vTable(R,R.res)}
-    ${host?`<button class="btn" data-tact="vnext" style="width:100%;margin-top:14px">${TS.qi<2?'Next Question':s===3?'On to Halftime':s===6?'On to the Final':'Next Round'}</button>`:`<p class="meta" style="margin-top:12px">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
+    ${host?`<button class="btn" data-tact="vnext" style="width:100%;margin-top:14px">${TS.qi<2?'Next Question':nextLabel(tStages(R),TS.si)}</button>`:`<p class="meta" style="margin-top:12px">Waiting for ${esc(tName(R,actingHost(R)))}…</p>`}</div>`}
   return vBar(R,lab)+tClock()+`<div class="card pop">${vLeftBox(R,'this one counts as wrong')}<span class="tag">${esc(q.cat)}</span> <span class="meta">· Question ${TS.qi+1} of 3</span>
   <p class="q">${esc(q.q)}</p>
   ${a.lk?`<div class="ans"><span class="meta">You locked in</span><div class="big">${a.t?esc(a.t):'no answer'}</div><div class="meta">for ${a.v} pts${a.f&&freeOK?' · Free':''}</div></div>`
@@ -1336,7 +1359,7 @@ function vFinal(R,host){
 function vDone(R,host){const st=vStand(R),top=st.slice(0,3),medal=['1st','2nd','3rd'];
   return `<div class="bar"><button class="ghost" data-tact="leave">Leave</button><b style="margin-left:auto"><span class="mode-tag">Vs ${esc(T.code)}</span>Final Standings</b></div>
   <div class="card pop" style="text-align:center"><span class="meta">Winner</span><div class="tcode" style="letter-spacing:0">${esc(st[0]?st[0].name:'—')}</div>
-  <p class="meta" style="margin:0">${st[0]?st[0].score:0} of ${MAX} points</p></div>
+  <p class="meta" style="margin:0">${st[0]?st[0].score:0} of ${tMax(R)} points</p></div>
   <div class="podium">${top.map((p,i)=>`<div class="pod p${i+1}"><b>${esc(p.name)}</b><span>${p.score}</span><em>${medal[i]}</em></div>`).join('')}</div>
   <div class="card" style="margin-top:14px"><h3>Everyone</h3>${vTable(R)}</div>
   ${host?`<button class="btn" data-tact="again" style="width:100%;margin-top:16px">Play Again, Same Group</button>`:`<p class="meta" style="margin-top:16px;color:var(--onm)">${esc(tName(R,actingHost(R)))} can start another game.</p>`}`}
@@ -1344,7 +1367,7 @@ function vDone(R,host){const st=vStand(R),top=st.slice(0,3),medal=['1st','2nd','
 function vHostCheck(){const R=T.room;if(R.status!=='playing'||!amHost(R))return;const TS=tState(R);if(TS.phase!=='ask')return;
   const k=TS.si+'-'+TS.qi;if(T.locking===k)return;const ps=tPlayers(R).filter(p=>p.on),A=R.ans||{};
   if((ps.length&&ps.every(p=>(A[p.id]||{}).lk))||Net.now()>TS.deadline){T.locking=k;vEnd(R,TS)}}
-function vEnd(R,TS){const s=FULL[TS.si],root=tRoot(),A=R.ans||{},L=R.strict?(R.left||{}):{};
+function vEnd(R,TS){const s=tStages(R)[TS.si],root=tRoot(),A=R.ans||{},L=R.strict?(R.left||{}):{};
   const ids=tPlayers(R).filter(p=>p.on||A[p.id]).map(p=>p.id);
   if(s==='H'||s==='F'){const up={'st/phase':'board'},res={};
     ids.forEach(id=>{const P=vPS(R,id),a=A[id]||{};let pts,note;
@@ -1358,7 +1381,7 @@ function vEnd(R,TS){const s=FULL[TS.si],root=tRoot(),A=R.ans||{},L=R.strict?(R.l
   ids.forEach(id=>{const a=A[id]||{},fr=!vPS(R,id).free[halfOf(s)]&&a.f;marks[id]=fr?true:L[id]?false:autoMatch(a.t,q.a)});
   return Net.update(root,{'st/phase':'mark',marks})}
 async function vAct(a,d){
-  const R=T.room;if(!R)return;const root=tRoot(),me=T.me,TS=tState(R),s=FULL[TS.si],A=(R.ans||{})[me]||{};
+  const R=T.room;if(!R)return;const root=tRoot(),me=T.me,TS=tState(R),s=tStages(R)[TS.si],A=(R.ans||{})[me]||{};
   if(a==='vval'){if(A.lk)return;return Net.update(root+'/ans/'+me,{v:+d.v})}
   if(a==='vfree'){if(A.lk)return;return Net.update(root+'/ans/'+me,{f:!A.f})}
   if(a==='vh2'){if(A.lk)return;const h=A.h?arr(A.h).slice():[-1,-1,-1,-1];h[+d.k]=+d.j;return Net.update(root+'/ans/'+me,{h})}
@@ -1375,7 +1398,7 @@ async function vAct(a,d){
   if(a==='vnext'){if(TS.phase!=='board')return;const up={...vClear,left:null};
     if(typeof s==='number'&&TS.qi<2){up['st/qi']=TS.qi+1;up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000;return Net.update(root,up)}
     if(s==='F'){up.status='done';up['st/phase']='done';return Net.update(root,up)}
-    const si=TS.si+1,nx=FULL[si];tPlayers(R).forEach(p=>{up['ps/'+p.id+'/used']=null});up['st/si']=si;up['st/qi']=0;
+    const si=TS.si+1,nx=tStages(R)[si];tPlayers(R).forEach(p=>{up['ps/'+p.id+'/used']=null});up['st/si']=si;up['st/qi']=0;
     if(nx==='H'||nx==='F'){up['st/phase']='ask';up['st/deadline']=Net.now()+TEAM_SECS*1000}else up['st/phase']='intro';return Net.update(root,up)}
 }
 
@@ -1385,13 +1408,16 @@ app.addEventListener('submit',e=>{if(e.target.id==='tform'){e.preventDefault();t
 app.addEventListener('input',e=>{if(!T)return;if(e.target.id==='tsugg')T.draft=e.target.value;
   if(e.target.id==='vans'){T.vdraft=e.target.value;clearTimeout(T.vt);const v=e.target.value;T.vt=setTimeout(()=>{if(T&&Net)Net.update(tRoot()+'/ans/'+T.me,{t:v.trim().slice(0,80)})},400)}
   if(e.target.id==='twager'){T.drag=true;const v=document.getElementById('twv');if(v)v.textContent=e.target.value}});
-app.addEventListener('change',e=>{if(T&&e.target.id==='tstrict'&&Net){Net.update(tRoot(),{strict:e.target.checked});return}if(T&&e.target.id==='twager'){T.drag=false;Net.update(tRoot()+(T.room&&T.room.mode==='versus'?'/ans/':'/votes/')+T.me,{w:+e.target.value})}});
+app.addEventListener('change',e=>{if(T&&e.target.id==='trph'&&Net){Net.update(tRoot(),{rph:+e.target.value});return}if(T&&e.target.id==='tstrict'&&Net){Net.update(tRoot(),{strict:e.target.checked});return}if(T&&e.target.id==='twager'){T.drag=false;Net.update(tRoot()+(T.room&&T.room.mode==='versus'?'/ans/':'/votes/')+T.me,{w:+e.target.value})}});
 
 app.addEventListener('input',e=>{
   if(e.target.id==='guess'&&G)G.guess=e.target.value;
   if(e.target.id==='wager'&&G){G.wager=+e.target.value;$('#wv').textContent=G.wager}
 });
-app.addEventListener('change',e=>{if(e.target.id==='focus'){focus=e.target.checked;save()}if(e.target.id==='pubmix'){pubMix=e.target.checked;save()}if(e.target.id==='strict'){strict=e.target.checked;save()}});
+app.addEventListener('input',e=>{if(e.target.id==='rphP'||e.target.id==='rphR'||e.target.id==='trph'){const v=+e.target.value,id=e.target.id;
+  const b=document.getElementById(id+'v'),m=document.getElementById(id+'m');if(b)b.textContent=v;if(m)m.textContent=`${v*6} questions + halftime + final · ${maxFor(v)} pts max`;
+  if(id==='rphP')document.querySelectorAll('.sheet .cell').forEach((c,i)=>{const r=[0,1,2,3,0,1,2,3][i];c.classList.toggle('off',(i%4===1&&v<2)||(i%4===2&&v<3))})}});
+app.addEventListener('change',e=>{if(e.target.id==='rphP'||e.target.id==='rphR'){saveRph(+e.target.value);return}if(e.target.id==='focus'){focus=e.target.checked;save()}if(e.target.id==='pubmix'){pubMix=e.target.checked;save()}if(e.target.id==='strict'){strict=e.target.checked;save()}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='guess'&&G&&G.v){G.phase='reveal';show()}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -1410,11 +1436,11 @@ app.addEventListener('click',e=>{
   if(a==='clearask')return statsPage(true);
   if(a==='clearyes'){stats={};seen={};games=[];save();toast('History cleared');return statsPage(false)}
   if(a==='jump')return d.to==='game'?gamePage():studyPage();
-  if(a==='start')return newGame(FULL);
+  if(a==='start')return newGame(stagesFor(rph));
   if(a==='ph')return newGame(['H']);
   if(a==='pf')return newGame(['F']);
   if(a==='again')return newGame(G.stages,G.nk);
-  if(a==='night')return newGame(FULL,+d.n);
+  if(a==='night')return newGame(stagesFor(rph),+d.n);
   if(a==='study'){if(d.c==='__weak'&&!WEAK.length){toast('Pick some weak spots first');weakDraft=null;return weakPicker()}return study(d.c)}
   if(a==='reset'){stats={};save();toast('Stats cleared');return gamePage()}
   if(a==='copy'){try{navigator.clipboard.writeText(G.share).then(()=>toast('Copied'),()=>toast(G.share))}catch(x){toast(G.share)}return}
