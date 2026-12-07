@@ -166,8 +166,9 @@ main:has(.pickbar){padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .replayhead svg{width:34px;height:34px;flex:none;margin-top:2px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .loccard{background:var(--card2);color:var(--ink);border-radius:24px;padding:22px;text-align:center;box-shadow:0 14px 36px #0004;border-top:6px solid var(--acc)}
 .loccard .pin svg{width:46px;height:46px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.loccard h2{margin:4px 0 6px;font-size:40px}.loccard .addr{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--mut)}
-.dirbtn{display:block;width:100%;text-decoration:none;font-size:18px;padding:14px}
+.loccard h2{margin:4px 0 6px;font-size:40px}.loccard .starts{display:inline-block;margin:0 0 16px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);font-weight:700;font-size:16px}
+.loccard .addr{margin:0 0 10px;font-size:18px;line-height:1.4;color:var(--mut)}
+.dirbtn{display:block;width:100%;text-decoration:none;font-size:18px;padding:14px;border-radius:12px}
 .altmap{display:inline-block;margin-top:10px;color:var(--mut);font-size:14px;min-height:32px;padding-top:6px}
 .loclinks{display:grid;gap:10px;margin-top:14px}
 .loclinks a{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:18px;text-decoration:none;background:var(--card2);color:var(--ink);box-shadow:0 8px 20px #0003}
@@ -661,7 +662,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 12';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 13';
 const stagesFor=n=>{n=Math.max(1,Math.min(3,+n||3));const a=[];for(let i=1;i<=n;i++)a.push(i);a.push('H');for(let i=4;i<4+n;i++)a.push(i);a.push('F');return a};
 const maxFor=n=>{n=Math.max(1,Math.min(3,+n||3));return 12*n+15+21*n+20};
 const rno=x=>{const st=(T&&T.room&&T.room.status==='playing')?tStages(T.room):(G&&G.stages?G.stages:FULL);const i=st.filter(v=>typeof v==='number').indexOf(x);return i<0?x:i+1};
@@ -746,7 +747,7 @@ function locPage(){
   app.innerHTML=pageHead('Location','Everything for trivia night at Pub 819.')+`<section class="pop">
   <div class="loccard">
     <div class="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6.1-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/></svg></div>
-    <h2>Pub 819</h2><p class="addr">819 Mainstreet<br>Hopkins, MN 55343</p>
+    <h2>Pub 819</h2><p class="addr">819 Mainstreet<br>Hopkins, MN 55343</p><p class="starts">Trivia starts at 8 PM</p>
     <a class="btn dirbtn" href="https://maps.apple.com/?daddr=${q}" target="_blank" rel="noopener">Get Directions</a>
     <a class="altmap" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Open in Google Maps instead</a>
   </div>
