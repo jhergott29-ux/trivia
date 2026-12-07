@@ -661,7 +661,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 10';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 11';
 const stagesFor=n=>{n=Math.max(1,Math.min(3,+n||3));const a=[];for(let i=1;i<=n;i++)a.push(i);a.push('H');for(let i=4;i<4+n;i++)a.push(i);a.push('F');return a};
 const maxFor=n=>{n=Math.max(1,Math.min(3,+n||3));return 12*n+15+21*n+20};
 const rno=x=>{const st=(T&&T.room&&T.room.status==='playing')?tStages(T.room):(G&&G.stages?G.stages:FULL);const i=st.filter(v=>typeof v==='number').indexOf(x);return i<0?x:i+1};
@@ -701,7 +701,7 @@ function statLine(){
   return bits.length?bits.join(' · '):'Weak spots, high score and accuracy';
 }
 
-const TABS=[['party','Party'],['game','Practice'],['loc','Location'],['study','Flashcards'],['stats','Stats']];
+const TABS=[['party','Party'],['game','Practice'],['study','Flashcards'],['stats','Stats'],['loc','Location']];
 const ICON={loc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6.1-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/></svg>',replay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg>',party:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M15.6 13.9c3.1 0 5.9 2.1 5.9 5.6"/></svg>',game:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3h6v3.2H9z"/><circle cx="9" cy="12" r="1.4" class="fill"/><circle cx="13" cy="12" r="1.4" class="fill"/><circle cx="17" cy="12" r="1.4" class="fill" style="opacity:0"/><path d="M8 16.5h8"/></svg>',study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h14.5a1 1 0 0 1 1 1V15" opacity=".55"/><rect x="2.5" y="7" width="16.5" height="12" rx="1.4"/><path d="M2.5 10.3h16.5" class="red"/><path d="M5.2 13.6h11M5.2 16.2h7" opacity=".6"/></svg>',stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.4" height="6.5" rx=".8"/><rect x="10.3" y="6.5" width="3.4" height="12" rx=".8"/><rect x="15.6" y="9.5" width="3.4" height="9" rx=".8"/></svg>'};
 {const sync=()=>{const c=getComputedStyle(document.body).backgroundColor;document.documentElement.style.background=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode']});sync()}
 {const fixGap=()=>{const nav=document.getElementById('tabs');const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
