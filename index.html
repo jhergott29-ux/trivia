@@ -162,6 +162,19 @@ main:has(.pickbar){padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .rphticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:0 6px;margin-top:-6px}
 .rph small{font-size:13px;color:var(--mut)}
 .cell.off{opacity:.28}
+.replayhead{display:flex;gap:12px;align-items:flex-start;margin:30px 0 14px}.replayhead h2{margin:0 0 4px;font-size:28px}
+.replayhead svg{width:34px;height:34px;flex:none;margin-top:2px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.loccard{background:var(--card2);color:var(--ink);border-radius:24px;padding:22px;text-align:center;box-shadow:0 14px 36px #0004;border-top:6px solid var(--acc)}
+.loccard .pin svg{width:46px;height:46px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.loccard h2{margin:4px 0 6px;font-size:40px}.loccard .addr{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--mut)}
+.dirbtn{display:block;width:100%;text-decoration:none;font-size:18px;padding:14px}
+.altmap{display:inline-block;margin-top:10px;color:var(--mut);font-size:14px;min-height:32px;padding-top:6px}
+.loclinks{display:grid;gap:10px;margin-top:14px}
+.loclinks a{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:18px;text-decoration:none;background:var(--card2);color:var(--ink);box-shadow:0 8px 20px #0003}
+.loclinks a::after{content:"›";margin-left:auto;font:400 30px/1 Anton,sans-serif;color:var(--mut)}
+.loclinks a div{display:flex;flex-direction:column;gap:2px}.loclinks b{font:400 22px/1.1 Anton,sans-serif}.loclinks span{font-size:14px;color:var(--mut)}
+.loclinks .ic{font-style:normal;font-size:28px;width:40px;text-align:center;flex:none}
+.loclinks .ic.q{width:36px;height:36px;border-radius:50%;background:#ff5a3c;color:#fff;display:grid;place-items:center;font:400 22px/1 Anton,sans-serif}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -647,7 +660,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 6 · build 8';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 9';
 const stagesFor=n=>{n=Math.max(1,Math.min(3,+n||3));const a=[];for(let i=1;i<=n;i++)a.push(i);a.push('H');for(let i=4;i<4+n;i++)a.push(i);a.push('F');return a};
 const maxFor=n=>{n=Math.max(1,Math.min(3,+n||3));return 12*n+15+21*n+20};
 const rno=x=>{const st=(T&&T.room&&T.room.status==='playing')?tStages(T.room):(G&&G.stages?G.stages:FULL);const i=st.filter(v=>typeof v==='number').indexOf(x);return i<0?x:i+1};
@@ -676,7 +689,8 @@ function home(){
   if(page==='game')return gamePage();
   if(page==='study')return studyPage();
   if(page==='stats')return statsPage(false);
-  if(page==='replay')return replayPage();
+  if(page==='replay'){page='game';return gamePage()}
+  if(page==='loc')return locPage();
   partyPage();
 }
 function statLine(){
@@ -686,8 +700,8 @@ function statLine(){
   return bits.length?bits.join(' · '):'Weak spots, high score and accuracy';
 }
 
-const TABS=[['party','Party'],['game','Practice'],['replay','Replay'],['study','Flashcards'],['stats','Stats']];
-const ICON={replay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg>',party:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M15.6 13.9c3.1 0 5.9 2.1 5.9 5.6"/></svg>',game:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3h6v3.2H9z"/><circle cx="9" cy="12" r="1.4" class="fill"/><circle cx="13" cy="12" r="1.4" class="fill"/><circle cx="17" cy="12" r="1.4" class="fill" style="opacity:0"/><path d="M8 16.5h8"/></svg>',study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h14.5a1 1 0 0 1 1 1V15" opacity=".55"/><rect x="2.5" y="7" width="16.5" height="12" rx="1.4"/><path d="M2.5 10.3h16.5" class="red"/><path d="M5.2 13.6h11M5.2 16.2h7" opacity=".6"/></svg>',stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.4" height="6.5" rx=".8"/><rect x="10.3" y="6.5" width="3.4" height="12" rx=".8"/><rect x="15.6" y="9.5" width="3.4" height="9" rx=".8"/></svg>'};
+const TABS=[['party','Party'],['game','Practice'],['loc','Location'],['study','Flashcards'],['stats','Stats']];
+const ICON={loc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6.1-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/></svg>',replay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg>',party:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M15.6 13.9c3.1 0 5.9 2.1 5.9 5.6"/></svg>',game:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3h6v3.2H9z"/><circle cx="9" cy="12" r="1.4" class="fill"/><circle cx="13" cy="12" r="1.4" class="fill"/><circle cx="17" cy="12" r="1.4" class="fill" style="opacity:0"/><path d="M8 16.5h8"/></svg>',study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h14.5a1 1 0 0 1 1 1V15" opacity=".55"/><rect x="2.5" y="7" width="16.5" height="12" rx="1.4"/><path d="M2.5 10.3h16.5" class="red"/><path d="M5.2 13.6h11M5.2 16.2h7" opacity=".6"/></svg>',stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.4" height="6.5" rx=".8"/><rect x="10.3" y="6.5" width="3.4" height="12" rx=".8"/><rect x="15.6" y="9.5" width="3.4" height="9" rx=".8"/></svg>'};
 {const sync=()=>{const c=getComputedStyle(document.body).backgroundColor;document.documentElement.style.background=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode']});sync()}
 {const fixGap=()=>{const nav=document.getElementById('tabs');const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const gap=Math.round(screen.height-window.innerHeight);nav.style.bottom=(sa&&gap>0&&gap<140&&innerHeight>innerWidth)?(-gap)+'px':''};
@@ -707,6 +721,23 @@ function replayPage(){
     <button class="btn" data-act="night" data-n="${k}" style="width:100%">Replay This Night</button></div>`}).join('')}
   <p class="meta" style="color:var(--onm);margin:18px 2px 0">New nights get added here after each trivia night.</p></section>`;
 }
+const PUB_ADDR='819 Mainstreet, Hopkins, MN 55343';
+function locPage(){
+  page='loc';document.body.dataset.mode='replay';window.scrollTo(0,0);setTabs('loc');
+  const q=encodeURIComponent('Pub 819, '+PUB_ADDR);
+  app.innerHTML=pageHead('Location','Everything for trivia night at Pub 819.')+`<section class="pop">
+  <div class="loccard">
+    <div class="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6.1-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/></svg></div>
+    <h2>Pub 819</h2><p class="addr">819 Mainstreet<br>Hopkins, MN 55343</p>
+    <a class="btn dirbtn" href="https://maps.apple.com/?daddr=${q}" target="_blank" rel="noopener">Get Directions</a>
+    <a class="altmap" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Open in Google Maps instead</a>
+  </div>
+  <div class="loclinks">
+    <a href="https://pub819.com/hopkins-downtown-hopkins-pub-819-food-menu" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍔</i><div><b>Food Menu</b><span>On pub819.com</span></div></a>
+    <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>What’s on tap</span></div></a>
+    <a href="https://www.getaclutrivia.com/" target="_blank" rel="noopener"><i class="ic q" aria-hidden="true">?</i><div><b>QOTD</b><span>Worth 3 pts · Googling allowed</span></div></a>
+  </div></section>`;
+}
 function partyPage(){
   page='party';document.body.dataset.mode='party';window.scrollTo(0,0);setTabs('party');
   const rj=lsGet('trv-room');
@@ -721,10 +752,6 @@ function partyPage(){
     <div class="pcard against"><div class="pcicon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="13" cy="15" r="6"/><circle cx="35" cy="15" r="6"/><path d="M3 38c0-6.5 4.5-10.5 10-10.5S23 31.5 23 38"/><path d="M25 38c0-6.5 4.5-10.5 10-10.5S45 31.5 45 38"/><path d="M21 11l6 6M27 11l-6 6" class="vs"/></svg></div>
       <h2>Play Against</h2><p>Same questions, your own answers and points. Live standings after every question.</p>
       <button class="btn" data-act="lobby" data-m="versus">Start a Versus Lobby</button></div>
-  </div>
-  <div class="links" style="margin-top:16px">
-    <a href="https://www.getaclutrivia.com/" target="_blank" rel="noopener"><i class="ic q" aria-hidden="true">?</i><div><b>QOTD</b><span>Worth 3 pts</span></div></a>
-    <a href="https://untappd.com/v/pub-819/2463998" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">🍺</i><div><b>Beer List</b><span>What’s on tap</span></div></a>
   </div>
   </section>`;
 }
@@ -747,6 +774,13 @@ function gamePage(){
       <button class="btn2" data-act="ph"><b>Halftime</b><span>Practice One</span></button>
       <button class="btn2" data-act="pf"><b>Final</b><span>Practice One</span></button>
     </div>
+    <div class="replayhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg><div><h2>Replay a Pub 819 Night</h2>
+      <p class="sub" style="margin:0">Play a solo game with a real night’s categories, halftime and final. Uses the rounds-per-half setting above.</p></div></div>
+    ${NIGHTS.slice().reverse().map(n=>{const k=NIGHTS.indexOf(n);return `<div class="nightcard"><div class="nh"><b>${esc(n.d)}</b><span class="meta">${n.cats.length} categories</span></div>
+      <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+      <p class="meta" style="margin:0 0 14px">Halftime: ${esc(n.half)}<br>Final: ${esc(n.fin)}</p>
+      <button class="btn" data-act="night" data-n="${k}" style="width:100%">Replay This Night</button></div>`}).join('')}
+    <p class="meta" style="color:var(--onm);margin:4px 2px 0">New nights get added after each trivia night.</p>
   </section>
   <details><summary>How the Scoring Works Here</summary><ul>
     <li><b>Rounds 1–3:</b> three questions each. Assign 2, 4 and 6 — each value once per round.</li>
