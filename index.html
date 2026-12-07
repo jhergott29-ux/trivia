@@ -107,7 +107,7 @@ body[data-mode=study],.panel.study{--bg:light-dark(#1b3f78,#0c1d3a);--on:#f2f5fb
 .leftwarn{background:color-mix(in srgb,var(--no) 16%,transparent);color:var(--no);border:2px solid var(--no);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin:0 0 12px}
 body[data-mode=party]{--bg:light-dark(#4a1424,#240a12);--on:#f8efe9;--onm:#e3c3c8;--acc:#ffb627;--accd:#f0a400;--accink:#2a0b13;
   --card2:light-dark(#fff,#391019);--soft:light-dark(#fbf0f1,#4a1a26);--line:light-dark(#efd7db,#5c2633);--ink:light-dark(#2a0b13,#f8eef0);--mut:light-dark(#7a555c,#cfa9b0)}
-body.hastabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.hastabs main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 html{min-height:calc(100% + env(safe-area-inset-top))}
 body{min-height:100%}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
@@ -115,7 +115,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
   background:color-mix(in srgb,#0b0d0c 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ffffff14}
 body.hastabs .tabs{display:grid}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:56px;border-radius:14px;color:#9aa39f;font-size:11px;font-weight:600}
-.tab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab{justify-content:center;min-height:52px!important}.tab svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab svg .fill{fill:currentColor;stroke:none}.tab svg .red{stroke:#e5484d}
 .tab.on{color:var(--acc);background:#ffffff0d}.tab:focus-visible{outline:2px solid var(--acc)}
 .phead{margin:4px 0 18px}.phead h1{font-size:clamp(40px,10vw,56px)}.phead .lede{margin:6px 0 0}
@@ -661,7 +661,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 11';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 12';
 const stagesFor=n=>{n=Math.max(1,Math.min(3,+n||3));const a=[];for(let i=1;i<=n;i++)a.push(i);a.push('H');for(let i=4;i<4+n;i++)a.push(i);a.push('F');return a};
 const maxFor=n=>{n=Math.max(1,Math.min(3,+n||3));return 12*n+15+21*n+20};
 const rno=x=>{const st=(T&&T.room&&T.room.status==='playing')?tStages(T.room):(G&&G.stages?G.stages:FULL);const i=st.filter(v=>typeof v==='number').indexOf(x);return i<0?x:i+1};
@@ -710,7 +710,7 @@ const ICON={loc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;page=b.dataset.t;home()});
 function setTabs(active){const nav=document.getElementById('tabs');document.body.classList.toggle('hastabs',!!active);
   if(!active){nav.innerHTML='';return}
-  nav.innerHTML=TABS.map(([k,l])=>`<button class="tab ${k===active?'on':''}" data-act="tab" data-t="${k}" aria-label="${l}" ${k===active?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}
+  nav.innerHTML=TABS.map(([k,l])=>`<button class="tab ${k===active?'on':''}" data-act="tab" data-t="${k}" aria-label="${l}" ${k===active?'aria-current="page"':''}>${ICON[k]}</button>`).join('')}
 const pageHead=(t,sub)=>`<header class="phead"><h1>${t}</h1>${sub?`<p class="lede">${sub}</p>`:''}</header>`;
 function replayPage(){
   page='replay';document.body.dataset.mode='replay';window.scrollTo(0,0);setTabs('replay');
