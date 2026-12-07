@@ -175,6 +175,7 @@ main:has(.pickbar){padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .loclinks a div{display:flex;flex-direction:column;gap:2px}.loclinks b{font:400 22px/1.1 Anton,sans-serif}.loclinks span{font-size:14px;color:var(--mut)}
 .loclinks .ic{font-style:normal;font-size:28px;width:40px;text-align:center;flex:none}
 .loclinks .ic.q{width:36px;height:36px;border-radius:50%;background:#ff5a3c;color:#fff;display:grid;place-items:center;font:400 22px/1 Anton,sans-serif}
+.card.setup .tog{color:var(--ink)}.card.setup .rph{color:var(--ink)}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .jump button{text-align:left;border-radius:22px;padding:24px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--on);background:var(--bg);box-shadow:0 10px 28px #0003}
 .jump button b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,5vw,32px);line-height:1}
@@ -660,7 +661,7 @@ const FINAL=[
 const NIGHTS=[{d:"Mon, Nov 30, 2026",cats:["Cartoons","Famous Toys","Brands & Companies","Music","Video Games","Automakers","Pixar","Candy","TV"],
  half:"Mars or Hershey: Twix, Almond Joy, PayDay + one more",fin:"SNL hosts in order of times hosted",hi:HALF.findIndex(h=>h.real),fi:FINAL.findIndex(f=>f.real)}];
 const PUB=[...new Set(NIGHTS.flatMap(n=>n.cats))];
-const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 9';
+const VALS=[[2,4,6],[5,7,9]],FULL=[1,2,3,'H',4,5,6,'F'],MAX=134;const APP_VERSION='Dec 7 · build 10';
 const stagesFor=n=>{n=Math.max(1,Math.min(3,+n||3));const a=[];for(let i=1;i<=n;i++)a.push(i);a.push('H');for(let i=4;i<4+n;i++)a.push(i);a.push('F');return a};
 const maxFor=n=>{n=Math.max(1,Math.min(3,+n||3));return 12*n+15+21*n+20};
 const rno=x=>{const st=(T&&T.room&&T.room.status==='playing')?tStages(T.room):(G&&G.stages?G.stages:FULL);const i=st.filter(v=>typeof v==='number').indexOf(x);return i<0?x:i+1};
@@ -721,6 +722,23 @@ function replayPage(){
     <button class="btn" data-act="night" data-n="${k}" style="width:100%">Replay This Night</button></div>`}).join('')}
   <p class="meta" style="color:var(--onm);margin:18px 2px 0">New nights get added here after each trivia night.</p></section>`;
 }
+function setupPage(nk){
+  const night=nk==null||nk===''?null:NIGHTS[+nk];document.body.dataset.mode='game';setTabs(null);window.scrollTo(0,0);
+  const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
+  app.innerHTML=`<div class="bar"><button class="ghost" data-act="home">‹ Back</button><b style="margin-left:auto"><span class="mode-tag">Game Setup</span></b></div>
+  ${pageHead(night?'Replay a Night':'Solo Game',night?esc(night.d)+' · '+night.cats.length+' categories':'Scored like trivia night.')}
+  <div class="sheet pop">
+    ${cell('R1','2·4·6')}${cell('R2','2·4·6',rph<2?'off':'')}${cell('R3','2·4·6',rph<3?'off':'')}${cell('Half','4×3 +3','hl')}
+    ${cell('R4','5·7·9')}${cell('R5','5·7·9',rph<2?'off':'')}${cell('R6','5·7·9',rph<3?'off':'')}${cell('Final','±20','hl')}
+  </div>
+  <div class="card setup" style="margin-top:14px">${rphSlider('rphP',rph)}</div>
+  <div class="card setup" style="margin-top:14px">
+    ${night?'':`<label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on my weak spots</label>
+    <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>`}
+    <label class="tog"><input type="checkbox" id="strict" ${strict?'checked':''}> No Googling: leaving the app marks it wrong</label>
+  </div>
+  <button class="btn" data-act="go" data-n="${night?+nk:''}" style="width:100%;margin-top:16px;font-size:18px;padding:14px">${night?'Start the Replay':'Start the Game'}</button>`;
+}
 const PUB_ADDR='819 Mainstreet, Hopkins, MN 55343';
 function locPage(){
   page='loc';document.body.dataset.mode='replay';window.scrollTo(0,0);setTabs('loc');
@@ -760,14 +778,10 @@ function gamePage(){
   const cell=(l,v,c='')=>`<div class="cell ${c}"><span>${l}</span><b>${v}</b></div>`;
   app.innerHTML=pageHead('Practice','A full solo game scored like trivia night, or drill just the halftime or final.')+`<section class="pg pop" id="p-game">
     <div class="sheet pop">
-      ${cell('R1','2·4·6')}${cell('R2','2·4·6',rph<2?'off':'')}${cell('R3','2·4·6',rph<3?'off':'')}${cell('Half','4×3 +3','hl')}
-      ${cell('R4','5·7·9')}${cell('R5','5·7·9',rph<2?'off':'')}${cell('R6','5·7·9',rph<3?'off':'')}${cell('Final','±20','hl')}
+      ${cell('R1','2·4·6')}${cell('R2','2·4·6')}${cell('R3','2·4·6')}${cell('Half','4×3 +3','hl')}
+      ${cell('R4','5·7·9')}${cell('R5','5·7·9')}${cell('R6','5·7·9')}${cell('Final','±20','hl')}
       <div class="foot">
-        <label class="tog"><input type="checkbox" id="focus" ${focus?'checked':''}> Load up on my weak spots</label>
-        <label class="tog"><input type="checkbox" id="pubmix" ${pubMix?'checked':''}> Lean on Pub 819’s categories</label>
-        <label class="tog"><input type="checkbox" id="strict" ${strict?'checked':''}> No Googling: leaving the app marks it wrong</label>
-        ${rphSlider('rphP',rph)}
-        <button class="btn" data-act="start" style="width:100%">Play a Solo Game</button>
+        <button class="btn" data-act="setup" style="width:100%">Play a Solo Game</button>
       </div>
     </div>
     <div class="pair">
@@ -775,11 +789,11 @@ function gamePage(){
       <button class="btn2" data-act="pf"><b>Final</b><span>Practice One</span></button>
     </div>
     <div class="replayhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.2A8 8 0 1 0 6.4 6.3"/><path d="M3.6 3.8v4.3h4.3"/><path d="M12 8v4.4l2.9 1.8"/></svg><div><h2>Replay a Pub 819 Night</h2>
-      <p class="sub" style="margin:0">Play a solo game with a real night’s categories, halftime and final. Uses the rounds-per-half setting above.</p></div></div>
+      <p class="sub" style="margin:0">Play a solo game with a real night’s categories, halftime and final.</p></div></div>
     ${NIGHTS.slice().reverse().map(n=>{const k=NIGHTS.indexOf(n);return `<div class="nightcard"><div class="nh"><b>${esc(n.d)}</b><span class="meta">${n.cats.length} categories</span></div>
       <div class="chips2">${n.cats.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
       <p class="meta" style="margin:0 0 14px">Halftime: ${esc(n.half)}<br>Final: ${esc(n.fin)}</p>
-      <button class="btn" data-act="night" data-n="${k}" style="width:100%">Replay This Night</button></div>`}).join('')}
+      <button class="btn" data-act="setup" data-n="${k}" style="width:100%">Replay This Night</button></div>`}).join('')}
     <p class="meta" style="color:var(--onm);margin:4px 2px 0">New nights get added after each trivia night.</p>
   </section>
   <details><summary>How the Scoring Works Here</summary><ul>
@@ -1458,6 +1472,8 @@ app.addEventListener('click',e=>{
   const a=b.dataset.act,d=b.dataset;
   if(a==='home')return home();
   if(a==='launch')return home();
+  if(a==='setup')return setupPage(d.n);
+  if(a==='go')return newGame(stagesFor(rph),d.n===''||d.n==null?null:+d.n);
   if(a==='wpick'){weakDraft=null;window.scrollTo(0,0);return weakPicker()}
   if(a==='wtoggle'){weakDraft.has(d.c)?weakDraft.delete(d.c):weakDraft.add(d.c);return weakPicker()}
   if(a==='wclear'){weakDraft.clear();return weakPicker()}
